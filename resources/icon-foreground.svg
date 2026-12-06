@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Icon riêng của app: máy chính tàu thủy 3 xi-lanh + giọt dầu (vùng an toàn 66dp ở giữa) -->
+  <g fill="#ffffff">
+    <!-- ống góp khí xả -->
+    <rect x="29" y="27" width="50" height="5" rx="2.5"/>
+    <rect x="35" y="31" width="4" height="5"/><rect x="52" y="31" width="4" height="5"/><rect x="69" y="31" width="4" height="5"/>
+    <!-- nắp xi-lanh -->
+    <rect x="30" y="35" width="14" height="10" rx="2"/><rect x="47" y="35" width="14" height="10" rx="2"/><rect x="64" y="35" width="14" height="10" rx="2"/>
+    <!-- thân máy -->
+    <rect x="27" y="44" width="54" height="25" rx="3"/>
+    <!-- các-te -->
+    <path d="M30 68h48l-4 10H34z"/>
+    <!-- bệ máy -->
+    <rect x="25" y="78" width="58" height="4" rx="2"/>
+  </g>
+  <!-- giọt dầu -->
+  <path fill="#f97316" d="M54 47.5c0 0 8 8.6 8 13.8a8 8 0 0 1-16 0c0-5.2 8-13.8 8-13.8z"/>
+  <path fill="#ffffff" opacity=".55" d="M50.2 60.8a3.8 3.8 0 0 0 3.2 4.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill-opacity="0"/>
+</svg>

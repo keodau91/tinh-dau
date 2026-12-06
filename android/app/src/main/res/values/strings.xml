@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tính Dầu</string>
+    <string name="title_activity_main">Tính Dầu</string>
+    <string name="package_name">vn.le.tinhdau</string>
+    <string name="custom_url_scheme">vn.le.tinhdau</string>
+</resources>

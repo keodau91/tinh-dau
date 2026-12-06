@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Tính Dầu</title>
+<style>
+/* Giao diện: nền trung tính, mỗi chức năng một màu nhận diện (FO cam, DO xanh ngọc, Thể tích chàm). */
+:root{
+  --bg:#f2f4f7;--card:#fff;--ink:#17212b;--muted:#69737f;--line:#e2e6eb;--soft:#f4f6f8;--input:#fff;
+  --fo:#c2410c;--do:#0f766e;--vol:#4338ca;--nav:#2557a7;--accent:var(--nav);
+  --err:#b42318;--errbg:#fdecea;--warn:#975a06;--warnbg:#fff4dc;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1318;--card:#171c23;--ink:#e7eaee;--muted:#8f99a6;--line:#2a313b;--soft:#1f252d;--input:#11151a;--err:#f6a59b;--errbg:#3a1815;--warn:#f2c46d;--warnbg:#382a0e;--nav:#6f9be6}}
+:root[data-theme=dark]{--bg:#0f1318;--card:#171c23;--ink:#e7eaee;--muted:#8f99a6;--line:#2a313b;--soft:#1f252d;--input:#11151a;--err:#f6a59b;--errbg:#3a1815;--warn:#f2c46d;--warnbg:#382a0e;--nav:#6f9be6}
+body[data-tab=FO]{--accent:var(--fo)}body[data-tab=DO]{--accent:var(--do)}body[data-tab=VOL]{--accent:var(--vol)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Thanh trên & điều hướng */
+.top{position:sticky;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+.top .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.top h1{font-size:17px;margin:0;font-weight:700}
+.top span{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;padding:8px 2px 9px;color:var(--muted);font:600 11.5px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-height:56px}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--accent)}
+main{max-width:640px;margin:0 auto;padding:14px 12px calc(86px + env(safe-area-inset-bottom))}
+.scr{display:none}.scr.on{display:block}
+
+/* Thành phần chung */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card>h3{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:600}
+label.f{display:block}
+label.f>span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input,select{width:100%;font:500 17px system-ui,sans-serif;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--input);color:var(--ink);font-variant-numeric:tabular-nums;min-height:44px}
+input[type=text]{font-size:15px;font-weight:400}
+select{font-size:15px;padding:10px 6px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.g2,.g3{display:grid;gap:10px;align-items:end}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+button{font:600 15px system-ui,sans-serif;border:0;border-radius:11px;padding:12px 14px;cursor:pointer;min-height:44px}
+.btns{display:flex;gap:10px;margin-top:12px}
+.pri{background:var(--accent);color:#fff;flex:1}.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.del{background:var(--errbg);color:var(--err)}
+.msg{font-size:13px;padding:8px 10px;border-radius:9px;margin-top:10px}
+.msg.err{background:var(--errbg);color:var(--err)}.msg.warn{background:var(--warnbg);color:var(--warn)}
+.muted{color:var(--muted);font-size:12.5px}
+.req{color:var(--err);font-weight:700;margin-left:2px}
+.sum .req{color:#ffe08a}
+.legend{margin:-2px 2px 12px}
+.how h3{display:flex;align-items:center;gap:8px}
+.seg.full{display:grid;grid-template-columns:1fr 1fr;width:100%}
+.seg.full button{padding:8px 6px}
+.subnav{margin-bottom:12px}
+.sum.one{grid-template-columns:1fr}
+.lot{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.lot-h{display:flex;gap:8px;margin-bottom:8px}
+.lot-h input{flex:1}
+.lot .x{width:44px;flex:none;padding:0;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.lot .x:disabled{opacity:.35}
+.half{flex:1}
+.lbl{font-size:12px;color:var(--muted);margin-bottom:4px}
+.how h4{margin:14px 0 6px;font-size:14px}
+.how h4:first-of-type{margin-top:4px}
+.how ol{margin:0;padding-left:22px;font-size:13.5px;line-height:1.6}
+.how li{margin:0 0 7px}
+.how li b{font-variant-numeric:tabular-nums}
+.how .calc{display:block;font-variant-numeric:tabular-nums;color:var(--muted);overflow-wrap:anywhere}
+.how .tot{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+details>summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600;list-style:none;padding:4px 0}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"›";display:inline-block;margin-right:6px;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+
+/* Thẻ tổng (màu theo chức năng) */
+.sum{background:var(--accent);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;align-items:center}
+.sum small{display:block;font-size:12.5px;opacity:.85}
+.seg{display:inline-grid;grid-auto-flow:column;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;margin-bottom:12px}
+.seg button{background:none;color:var(--muted);padding:6px 16px;min-height:38px;border-radius:8px;font-size:14px}
+.seg button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sum .tot{display:flex;align-items:baseline;gap:6px;margin:2px 0}
+.sum .tot b{font-size:clamp(30px,9vw,40px);line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.sum .tot span{font-weight:600;opacity:.9}
+.sum label span{font-size:12px;opacity:.85;display:block;margin-bottom:4px}
+.sum input{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff;text-align:right}
+.sum input:focus{outline-color:#fff}
+</style>
+</head>
+<body data-tab="FO">
+<div class="top"><i class="dot"></i><h1 id="title">Dầu FO</h1><span id="clock"></span></div>
+
+<main>
+<style>
+.tank .th{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.tank .th b{font-size:16px;display:block}
+.tank .th small{color:var(--muted);font-size:12.5px}
+.ibtn{margin-left:auto;width:44px;height:44px;padding:0;display:grid;place-items:center;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+.ibtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.meter{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin:14px 0 12px}
+.meter i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .25s}
+.out{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.out .big b{font-size:28px;font-variant-numeric:tabular-nums;line-height:1}
+.out .big span{font-size:13px;color:var(--muted);margin-left:4px;font-weight:600}
+.kvs{display:grid;grid-template-columns:auto auto;justify-content:end;gap:2px 12px;font-size:13px}
+.kvs span{color:var(--muted)}.kvs b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.detail{display:grid;grid-template-columns:1fr auto 1fr auto;gap:4px 10px;font-size:13px;margin-top:6px;background:var(--soft);padding:10px;border-radius:10px}
+.detail span{color:var(--muted)}.detail b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<section class="scr on" id="scr-FO" data-p="FO"></section>
+<section class="scr" id="scr-DO" data-p="DO"></section>
+
+<style>
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:86px;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px;margin:0 -4px;padding-inline:4px}
+.tiles::-webkit-scrollbar{height:0}
+.tile{scroll-snap-align:start;background:var(--soft);border:1.5px solid transparent;border-radius:12px;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);font:600 11.5px/1.2 system-ui,sans-serif;text-align:center;min-height:0}
+.tile svg{width:100%;max-width:58px;height:42px}
+.tile.on{border-color:var(--accent);background:var(--card);color:var(--accent)}
+.shp{fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.shp .d{stroke-dasharray:5 5;stroke-width:2;opacity:.6}
+.shp text{display:none}
+.diagram{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:12px}
+.diagram svg{width:100%;height:auto;color:var(--accent)}
+.diagram .shp{stroke-width:2}
+.diagram .shp text{display:block;fill:var(--ink);stroke:none;font:700 14px system-ui,sans-serif;text-anchor:middle}
+.diagram h4{margin:0 0 4px;font-size:17px}
+.formula{font-size:12.5px;color:var(--muted);line-height:1.5}
+.opt{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.res-main{display:flex;align-items:baseline;gap:6px}
+.res-rows{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 12px;font-size:13.5px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.25)}
+.res-rows b{text-align:right;font-variant-numeric:tabular-nums}
+.sum.vol{grid-template-columns:1fr}
+@media (max-width:400px){.diagram{grid-template-columns:110px minmax(0,1fr)}}
+</style>
+<section class="scr" id="scr-VOL">
+  <div class="card"><h3>Chọn hình <span class="muted" style="font-weight:400">– vuốt ngang để xem thêm</span></h3><div class="tiles" id="tiles"></div></div>
+  <div class="card" id="volForm"></div>
+  <div class="sum vol" id="volRes"></div>
+  <div class="card how" id="volHow"></div>
+  <div class="card">
+    <label class="f"><span>Ghi chú (tên bồn, vị trí…)</span><input id="volNote" type="text" enterkeyhint="done" placeholder="VD: Bồn dầu thải buồng máy"></label>
+    <div class="btns"><button class="pri" id="volSave">Lưu vào lịch sử</button><button class="sec" id="volClear">Xoá số liệu</button></div>
+  </div>
+</section>
+
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:7px 14px;min-height:36px;font-size:13.5px;flex:none}
+.chip.on{background:var(--nav);border-color:var(--nav);color:#fff}
+.hi{padding:12px 0;border-top:1px solid var(--line)}.hi:first-child{border-top:0;padding-top:0}
+.hi .r1{display:flex;align-items:center;gap:8px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff;flex:none}
+.tag.FO{background:var(--fo)}.tag.DO{background:var(--do)}.tag.VOL{background:var(--vol)}.tag.MIX{background:#64748b}
+.hi .when{font-size:13px;color:var(--muted)}
+.hi .val{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hi .note{font-size:13.5px;margin-top:3px}
+.hi pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,monospace;background:var(--soft);padding:10px;border-radius:10px;margin:8px 0 0}
+.empty{text-align:center;color:var(--muted);padding:26px 8px}
+</style>
+<section class="scr" id="scr-HIST">
+  <div class="chips" id="histChips"></div>
+  <div class="card" id="histList"></div>
+</section>
+
+<style>
+.guide details{border-top:1px solid var(--line);padding:4px 0}
+.guide details:first-of-type{border-top:0}
+.guide summary{color:var(--ink);font-size:15px;padding:10px 0}
+.guide summary::before{color:var(--nav)}
+.guide .body{padding:0 0 12px 16px;font-size:14px;line-height:1.6}
+.guide ol,.guide ul{margin:4px 0;padding-left:20px}
+.guide li{margin:3px 0}
+.guide code{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:13px}
+.guide .note{background:var(--warnbg);color:var(--warn);padding:8px 10px;border-radius:9px;font-size:13px;margin-top:6px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.steps div{background:var(--soft);border-radius:12px;padding:10px;font-size:13px}
+.steps b{display:block;font-size:20px;color:var(--nav)}
+</style>
+<section class="scr guide" id="scr-GUIDE">
+  <div class="card">
+    <h3>Bắt đầu nhanh</h3>
+    <div class="steps">
+      <div><b>1</b>Chọn tab <b style="display:inline;font-size:inherit;color:var(--fo)">FO</b> hoặc <b style="display:inline;font-size:inherit;color:var(--do)">DO</b>, nhập ρ15 theo BDN</div>
+      <div><b>2</b>Nhập số đo và nhiệt độ của từng két</div>
+      <div><b>3</b>Đọc tổng MT, bấm “Lưu kết quả”</div>
+    </div>
+  </div>
+  <div class="card">
+    <details open><summary>Tính dầu FO / DO</summary><div class="body">
+      <ol>
+        <li>Nhập <b>ρ15</b> (khối lượng riêng ở 15°C, đơn vị t/m³, VD <code>0.9910</code>) ở ô trên thẻ tổng. Lấy số này trên phiếu giao dầu (BDN).</li>
+        <li>Ở từng két, nhập <b>Số đo</b> (m) đọc trên thước và <b>Nhiệt độ</b> dầu (°C). Hai ô này bắt buộc (có dấu <b class="req">*</b>).</li>
+        <li>Kết quả hiện ngay: khối lượng (MT), thể tích ở nhiệt độ đo (V), thể tích quy về 15°C (V15) và % đầy két.</li>
+        <li>Két nào bỏ trống số đo sẽ không được cộng vào tổng.</li>
+        <li>Thẻ <b>Cách tính ra kết quả</b> ở cuối màn hình thay chính số của bạn vào từng bước để dễ kiểm tra.</li>
+      </ol>
+    </div></details>
+    <details><summary>Cài đặt két lần đầu (nút ⚙)</summary><div class="body">
+      Bấm nút cài đặt ở góc phải mỗi két:
+      <ul>
+        <li><b>Kiểu đo:</b> <i>Sounding</i> đo từ đáy lên mặt dầu; <i>Ullage</i> đo từ miệng ống xuống mặt dầu.</li>
+        <li><b>Mốc đo:</b> số được cộng vào số đọc thước để ra sounding theo bảng. VD bảng F.O.T (P) bắt đầu ở 1.250 m. Nếu thước của bạn đo từ đáy két (đọc 0 khi két rỗng) thì nhập <code>1.25</code>.</li>
+        <li><b>Cao chuẩn:</b> chiều cao ống đo, chỉ dùng cho kiểu Ullage. Sounding = Cao chuẩn − Ullage.</li>
+        <li>Phần <b>Xem bảng tra</b> dùng để đối chiếu với bảng gốc của tàu.</li>
+      </ul>
+      Các cài đặt được lưu lại, chỉ cần làm một lần.
+    </div></details>
+    <details><summary>Hiệu chỉnh chúi / nghiêng</summary><div class="body">
+      Bảng tra lập cho tàu cân bằng. Khi tàu chúi hoặc nghiêng, hãy tra bảng hiệu chỉnh trim/list của tàu rồi nhập giá trị vào ô <b>Hiệu chỉnh (m)</b> của két đó: số dương sẽ cộng thêm vào sounding, số âm sẽ trừ đi. Ô Sounding bảng hiển thị giá trị sau hiệu chỉnh để bạn kiểm tra lại.
+    </div></details>
+    <details><summary>Trộn dầu – tính ρ15 hỗn hợp</summary><div class="body">
+      Dùng khi nhận thêm dầu vào két còn dầu cũ, hoặc trộn nhiều lô có ρ15 khác nhau.
+      <ol>
+        <li>Ở màn hình FO hoặc DO, chọn <b>Trộn dầu (ρ15)</b> ở trên cùng.</li>
+        <li>Chọn nhập theo <b>khối lượng (MT)</b>, như ghi trên BDN, hoặc theo <b>thể tích (m³)</b> đo ở nhiệt độ thực tế.</li>
+        <li>Chọn loại tỷ trọng: <b>ρ15</b> (theo BDN) hoặc <b>ρ ở nhiệt độ đo</b> (VD đo bằng tỷ trọng kế). Với loại sau, app tự quy về ρ15 và ô nhiệt độ thành bắt buộc.</li>
+        <li>Nhập <b>nhiệt độ</b> từng lô. App tự quy thể tích về 15°C và, khi đủ nhiệt độ các lô, ước tính nhiệt độ, tỷ trọng và thể tích thực tế sau khi trộn.</li>
+        <li>Nhập lượng và ρ15 của từng lô. Bấm <b>+ Lấy ROB</b> để đưa lượng dầu đang có trong két (kèm ρ15 và nhiệt độ trung bình) vào thành một lô.</li>
+        <li>Bấm <b>Dùng ρ15 này để tính dầu</b> để chuyển ρ15 mới sang phần Tính dầu.</li>
+      </ol>
+      Cách tính: quy từng lô về V15, nhân với ρ15 để ra khối lượng thật, rồi lấy tổng khối lượng chia tổng V15. Không lấy trung bình cộng các ρ15.
+      <div class="note">Kết quả là giá trị tính toán, nên lấy mẫu sau khi trộn để xác nhận. FO khác nguồn nên thử tính tương thích trước khi trộn.</div>
+    </div></details>
+    <details><summary>Tính thể tích hình học</summary><div class="body">
+      <ol>
+        <li>Chọn hình gần giống bồn hoặc két cần tính.</li>
+        <li>Chọn đơn vị (m, cm, mm) rồi nhập kích thước theo các ký hiệu trên hình vẽ.</li>
+        <li>Nhập thêm (tùy chọn) <b>chiều cao chất lỏng h</b> (đo từ đáy) nếu muốn biết lượng chất lỏng hiện có, và <b>khối lượng riêng</b> nếu muốn đổi ra tấn.</li>
+      </ol>
+      Trụ nằm ngang, hình cầu và trụ đầu cầu được tính chính xác theo công thức hình viên phân, không dùng ước lượng tỷ lệ.
+    </div></details>
+    <details><summary>Nhập liệu nhanh</summary><div class="body">
+      <ul>
+        <li>Ô có dấu <b class="req">*</b> là bắt buộc; ô khác có thể bỏ trống.</li>
+        <li>Chạm vào ô số, điện thoại sẽ mở bàn phím số. Số cũ được bôi đen sẵn nên gõ đè luôn được.</li>
+        <li>Bấm phím <b>Tiếp</b> (↵) trên bàn phím để chuyển sang ô kế tiếp mà không cần chạm màn hình.</li>
+        <li>Ô Hiệu chỉnh và Nhiệt độ nhận được số âm (dùng phím “−”).</li>
+      </ul>
+    </div></details>
+    <details><summary>Lịch sử &amp; báo cáo</summary><div class="body">
+      Mỗi lần bấm “Lưu”, kết quả được lưu kèm thời gian và ghi chú. Ở tab Lịch sử có thể lọc theo FO, DO hoặc Thể tích, mở <b>Xem chi tiết</b>, rồi bấm <b>Sao chép</b> để dán báo cáo vào Zalo, email hoặc nhật ký.
+    </div></details>
+    <details><summary>Công thức tính dầu</summary><div class="body">
+      <ol>
+        <li>Sounding bảng = số đo (hoặc Cao chuẩn − Ullage) + Mốc đo + Hiệu chỉnh</li>
+        <li>V = nội suy tuyến tính trên bảng tra (không ngoại suy)</li>
+        <li>VCF theo ASTM Table 54B, làm tròn 4 số lẻ</li>
+        <li>V15 = V × VCF</li>
+        <li>Khối lượng (MT) = V15 × (ρ15 − 0.0011)</li>
+      </ol>
+    </div></details>
+    <details><summary>Lỗi thường gặp</summary><div class="body">
+      <ul>
+        <li><b>“Ngoài bảng”</b>: kiểm tra lại số đo, kiểu đo và Mốc đo của két.</li>
+        <li><b>“ρ15 không hợp lệ”</b>: nhập theo t/m³ (<code>0.9910</code>), không nhập theo kg/m³ (<code>991</code>).</li>
+        <li><b>Két trên 95%</b>: đây là cảnh báo giới hạn nạp, kết quả vẫn được tính.</li>
+      </ul>
+      <div class="note">Kết quả chỉ chính xác khi bảng tra trong app khớp với bảng của tàu. Nên đối chiếu lại một lần khi thêm két mới.</div>
+    </div></details>
+  </div>
+</section>
+</main>
+
+<style>
+.sheet-bg{position:fixed;inset:0;background:rgba(10,14,20,.45);z-index:9;display:none;align-items:flex-end;justify-content:center}
+.sheet-bg.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 10px}
+.sheet h3{margin:0 0 12px;font-size:17px;display:flex;align-items:center}
+.sheet h3 button{margin-left:auto;background:var(--soft);min-height:36px;padding:6px 12px;font-size:14px;color:var(--ink)}
+.sheet table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.sheet th,.sheet td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--line)}
+.sheet th{color:var(--muted);font-weight:600;position:sticky;top:-8px;background:var(--card)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.on{opacity:.92}
+</style>
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<nav id="nav">
+  <button data-tab="FO" class="on"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Dầu FO</button>
+  <button data-tab="DO"><svg viewBox="0 0 24 24"><path d="M4 20V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 20h12M6 8h6M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Dầu DO</button>
+  <button data-tab="VOL"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9"/></svg>Thể tích</button>
+  <button data-tab="HIST"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lịch sử</button>
+  <button data-tab="GUIDE"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z M5 19.5A1.5 1.5 0 0 0 6.5 21H19 M9 7h6"/></svg>Hướng dẫn</button>
+</nav>
+
+<script>/*TANKS*/</script>
+<script>/*ENGINE*/</script>
+<script>/*SHAPES*/</script>
+<script>
+{
+const E = window.OilEngine, TANKS = window.TANKS, SH = window.Shapes;
+const KEY = "oilcalc.v1";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const f = (x, d) => (x != null && isFinite(x) ? Number(x).toFixed(d) : "—");
+const lit = (m3) => String(Math.round(m3 * 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u2009");
+const PROD = { FO: "Dầu FO", DO: "Dầu DO" };
+const TITLES = { FO: "Dầu FO", DO: "Dầu DO", VOL: "Thể tích", HIST: "Lịch sử", GUIDE: "Hướng dẫn" };
+const SIDE = { P: "Mạn trái", S: "Mạn phải", C: "Giữa" };
+const REQ = '<b class="req">*</b>';
+const OPT = ' <span style="opacity:.7">(tùy chọn)</span>';
+// Bàn phím số: decimal cho số không âm; số có thể âm dùng type=number (có phím "-")
+const NUM = 'type="number" inputmode="decimal" step="any" enterkeyhint="next"';
+const SNUM = 'type="number" step="any" enterkeyhint="next"';
+const GEAR = '<svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>';
+
+// ---------- Trạng thái (lưu trên máy) ----------
+const blankInput = () => ({ reading: "", temp: "", correction: "" });
+const blankLot = () => ({ name: "", amt: "", rho: "", temp: "" });
+const defaults = () => ({
+  tab: "FO", rho: { FO: 0.991, DO: 0.85 }, note: { FO: "", DO: "" },
+  cfg: {}, inputs: {}, history: [], histFilter: "ALL",
+  vol: { shape: "hcyl", unit: "m", vals: {}, rho: "", note: "" },
+  sub: { FO: "calc", DO: "calc" },
+  blend: { FO: { unit: "MT", rhoMode: "15", lots: [blankLot(), blankLot()], note: "" }, DO: { unit: "MT", rhoMode: "15", lots: [blankLot(), blankLot()], note: "" } },
+});
+let S;
+try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = defaults(); }
+if (typeof S.note !== "object" || !S.note) S.note = { FO: S.note || "", DO: "" };
+S.vol = Object.assign(defaults().vol, S.vol);
+S.sub = Object.assign(defaults().sub, S.sub);
+S.blend = Object.assign(defaults().blend, S.blend);
+TANKS.forEach((t) => {
+  S.cfg[t.id] = Object.assign({ mode: "sounding", offset: 0, ullageRef: 0 }, S.cfg[t.id]);
+  S.inputs[t.id] = Object.assign(blankInput(), S.inputs[t.id]);
+});
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const toast = (m) => { const el = $("toast"); el.textContent = m; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1600); };
+
+// ---------- Bottom sheet ----------
+function openSheet(title, html, onReady) {
+  $("sheet").innerHTML = `<div class="grab"></div><h3>${esc(title)}<button id="shClose">Xong</button></h3>${html}`;
+  $("sheetBg").classList.add("on");
+  $("shClose").onclick = closeSheet;
+  if (onReady) onReady($("sheet"));
+}
+function closeSheet() { $("sheetBg").classList.remove("on"); }
+$("sheetBg").addEventListener("click", (e) => { if (e.target.id === "sheetBg") closeSheet(); });
+
+// ---------- Màn hình FO / DO ----------
+const tanksOf = (p) => TANKS.filter((t) => t.product === p);
+const rhoOk = (p) => { const r = parseFloat(S.rho[p]); return r >= 0.6 && r <= 1.2 ? r : null; };
+
+function renderProduct(p) {
+  const sec = $("scr-" + p);
+  sec.innerHTML = `
+    <div class="seg full subnav"><button data-sub="calc">Tính dầu</button><button data-sub="blend">Trộn dầu (ρ15)</button></div>
+    <div data-view="calc">
+    <div class="sum">
+      <div><small>Tổng ${PROD[p]}</small><div class="tot"><b data-k="mt">0.00</b><span>MT</span></div><small data-k="sub">Chưa có số đo</small></div>
+      <label><span>ρ15 (t/m³)${REQ}</span><input data-k="rho" ${NUM} value="${esc(S.rho[p])}"></label>
+    </div>
+    <div class="muted legend">Ô có dấu ${REQ} là bắt buộc. Bấm “Tiếp” trên bàn phím để sang ô kế.</div>
+    <div data-k="rhomsg"></div>
+    <div data-k="tanks"></div>
+    <div class="card">
+      <label class="f"><span>Ghi chú (cảng, lý do đo…)</span><input data-k="note" type="text" enterkeyhint="done" value="${esc(S.note[p])}" placeholder="VD: ROB trưa – Hải Phòng"></label>
+      <div class="btns"><button class="pri" data-k="save">Lưu kết quả</button><button class="sec" data-k="clear">Xoá số đo</button></div>
+    </div>
+    <div class="card how" data-k="how"></div>
+    </div>
+    <div data-view="blend" hidden></div>`;
+  const q = (k) => sec.querySelector(`[data-k="${k}"]`);
+  sec.querySelectorAll("[data-sub]").forEach((b) => b.addEventListener("click", () => { S.sub[p] = b.dataset.sub; save(); applySub(p); window.scrollTo(0, 0); }));
+  const box = q("tanks");
+  tanksOf(p).forEach((t) => box.appendChild(tankCard(t)));
+  q("rho").addEventListener("input", (e) => { S.rho[p] = e.target.value; save(); recalc(p); });
+  q("note").addEventListener("input", (e) => { S.note[p] = e.target.value; save(); });
+  q("save").addEventListener("click", () => saveProduct(p));
+  q("clear").addEventListener("click", () => { tanksOf(p).forEach((t) => (S.inputs[t.id] = blankInput())); save(); renderProduct(p); });
+  recalc(p);
+  renderBlend(p);
+  applySub(p);
+}
+function applySub(p) {
+  const sec = $("scr-" + p), sub = S.sub[p] === "blend" ? "blend" : "calc";
+  sec.querySelectorAll("[data-sub]").forEach((b) => b.classList.toggle("on", b.dataset.sub === sub));
+  sec.querySelectorAll("[data-view]").forEach((v) => (v.hidden = v.dataset.view !== sub));
+}
+
+function tankCard(t) {
+  const c = S.cfg[t.id], inp = S.inputs[t.id], rg = E.range(t);
+  const el = document.createElement("div");
+  el.className = "card tank";
+  el.dataset.id = t.id;
+  el.innerHTML = `
+    <div class="th"><div><b>${esc(t.name)}</b><small>${SIDE[t.side] || ""} · ${f(rg.maxVolume, 3)} m³${c.mode === "ullage" ? " · Ullage" : ""}${Number(c.offset) ? ` · Mốc ${Number(c.offset) > 0 ? "+" : ""}${f(c.offset, 3)}` : ""}</small></div>
+      <button class="ibtn" data-k="cfg" aria-label="Cài đặt két">${GEAR}</button></div>
+    <div class="g3">
+      <label class="f"><span>${c.mode === "ullage" ? "Ullage (m)" : "Số đo (m)"}${REQ}</span><input data-f="reading" ${NUM} value="${esc(inp.reading)}"></label>
+      <label class="f"><span>Nhiệt độ (°C)${REQ}</span><input data-f="temp" ${SNUM} value="${esc(inp.temp)}"></label>
+      <label class="f"><span>Hiệu chỉnh (m)</span><input data-f="correction" ${SNUM} placeholder="0" value="${esc(inp.correction)}"></label>
+    </div>
+    <div class="meter"><i data-k="bar"></i></div>
+    <div class="out">
+      <div class="big"><b data-k="mt">—</b><span>MT</span></div>
+      <div class="kvs"><span>Sounding bảng</span><b data-k="s">—</b><span>V / V15 (m³)</span><b data-k="v">—</b><span>Đầy</span><b data-k="pct">—</b></div>
+    </div>
+    <div data-k="msg"></div>
+    <details><summary>Chi tiết</summary><div class="detail" data-k="det"></div></details>`;
+  el.querySelectorAll("input[data-f]").forEach((i) => i.addEventListener("input", () => {
+    S.inputs[t.id][i.dataset.f] = i.value; save(); recalc(t.product);
+  }));
+  el.querySelector('[data-k="cfg"]').addEventListener("click", () => openTankSettings(t));
+  return el;
+}
+
+function recalc(p) {
+  const sec = $("scr-" + p);
+  const rho = rhoOk(p);
+  sec.querySelector('[data-k="rhomsg"]').innerHTML = rho ? "" : `<div class="msg err" style="margin:-4px 0 12px">ρ15 không hợp lệ – nhập theo t/m³, VD ${p === "FO" ? "0.9910" : "0.8500"}.</div>`;
+  let mt = 0, v = 0, count = 0;
+  const results = [];
+  sec.querySelectorAll(".tank").forEach((el) => {
+    const t = TANKS.find((x) => x.id === el.dataset.id);
+    const r = rho ? E.calcTank(t, S.inputs[t.id], S.cfg[t.id], rho) : { empty: true };
+    results.push({ t, r });
+    const q = (k) => el.querySelector(`[data-k="${k}"]`);
+    q("msg").innerHTML = "";
+    if (r.ok) {
+      q("mt").textContent = f(r.mass, 2);
+      q("s").textContent = f(r.tableSounding, 3);
+      q("v").textContent = `${f(r.volume, 3)} / ${f(r.volume15, 3)}`;
+      q("pct").textContent = f(r.percent, 1) + "%";
+      q("bar").style.width = Math.min(100, r.percent) + "%";
+      q("det").innerHTML = `<span>Nhiệt độ</span><b>${f(r.temp, 1)} °C</b><span>VCF 54B</span><b>${f(r.vcf, 4)}</b>
+        <span>WCF</span><b>${f(r.wcf, 4)}</b><span>Nội suy</span><b>${f(r.between[0], 3)}–${f(r.between[1], 3)}</b>
+        <span>LCG</span><b>${f(r.lcg, 3)} m</b><span>TCG</span><b>${f(r.tcg, 3)} m</b>
+        <span>VCG</span><b>${f(r.vcg, 3)} m</b><span>FSM</span><b>${f(r.fsm, 2)} t·m</b>`;
+      if (r.warn95) q("msg").innerHTML = `<div class="msg warn">Két trên 95% – chú ý giới hạn nạp.</div>`;
+      mt += r.mass; v += r.volume; count++;
+    } else {
+      ["mt", "s", "v", "pct"].forEach((k) => (q(k).textContent = "—"));
+      q("bar").style.width = "0"; q("det").innerHTML = `<span>Chưa có số đo</span>`;
+      if (r.error) q("msg").innerHTML = `<div class="msg err">${esc(r.error)}. Kiểm tra số đo hoặc bấm ⚙ để xem Mốc đo.</div>`;
+      else if (r.needTemp) q("msg").innerHTML = `<div class="msg warn">Nhập nhiệt độ dầu (ô có dấu *) để tính.</div>`;
+    }
+  });
+  sec.querySelector('[data-k="mt"]').textContent = f(mt, 2);
+  sec.querySelector('[data-k="sub"]').textContent = count
+    ? `${f(v, 3)} m³ ở nhiệt độ đo · ${count}/${tanksOf(p).length} két` : "Chưa có số đo";
+  renderHow(p, results, rho, mt);
+  return { results, mt, v, rho };
+}
+
+// Thẻ "Cách tính ra kết quả": thay số thực tế vào từng bước
+const HOW_GENERIC = `<ol>
+  <li><b>Sounding theo bảng</b> = số đo + mốc đo + hiệu chỉnh <span class="calc">(kiểu Ullage: số đo = cao chuẩn − ullage)</span></li>
+  <li><b>Tra bảng & nội suy</b>: tìm 2 dòng kẹp sounding, V = V1 + (S − S1)/(S2 − S1) × (V2 − V1)</li>
+  <li><b>Hệ số VCF</b> theo ASTM 54B: Δt = t − 15, VCF = e^(−α·Δt·(1 + 0.8·α·Δt))</li>
+  <li><b>Thể tích ở 15°C</b>: V15 = V × VCF</li>
+  <li><b>Hệ số khối lượng</b>: WCF = ρ15 − 0.0011</li>
+  <li><b>Khối lượng</b> (MT) = V15 × WCF</li></ol>`;
+function renderHow(p, results, rho, mt) {
+  const box = $("scr-" + p).querySelector('[data-k="how"]');
+  const ok = results.filter((x) => x.r.ok);
+  let html = `<h3>Cách tính ra kết quả</h3>`;
+  if (!ok.length) {
+    box.innerHTML = html + HOW_GENERIC + `<p class="muted" style="margin:8px 0 0">Nhập số đo và nhiệt độ, các bước sẽ hiện với chính số của bạn.</p>`;
+    return;
+  }
+  ok.forEach(({ t, r }) => {
+    const c = S.cfg[t.id], inp = S.inputs[t.id];
+    const off = Number(c.offset) || 0, corr = Number(inp.correction) || 0;
+    const base = c.mode === "ullage"
+      ? `(${f(c.ullageRef, 3)} − ${f(Number(inp.reading), 3)})` : f(Number(inp.reading), 3);
+    const [S1, V1] = r.rowA, [S2, V2] = r.rowB;
+    const vi = E.vcfInfo(rho, r.temp);
+    const interp = S1 === S2 || r.frac === 0 || r.frac === 1
+      ? `Trúng dòng bảng: ${f(r.tableSounding, 3)} m → <b>${f(r.volume, 3)} m³</b>`
+      : `${f(S1, 3)} m → ${f(V1, 3)} m³; ${f(S2, 3)} m → ${f(V2, 3)} m³<span class="calc">V = ${f(V1, 3)} + (${f(r.tableSounding, 3)} − ${f(S1, 3)}) / (${f(S2, 3)} − ${f(S1, 3)}) × (${f(V2, 3)} − ${f(V1, 3)}) = <b>${f(r.volume, 3)} m³</b></span>`;
+    html += `<h4>${esc(t.name)}</h4><ol>
+      <li><b>Sounding theo bảng</b> = ${c.mode === "ullage" ? "(cao chuẩn − ullage)" : "số đo"} + mốc đo + hiệu chỉnh<span class="calc">= ${base} + ${f(off, 3)} + ${f(corr, 3)} = <b>${f(r.tableSounding, 3)} m</b></span></li>
+      <li><b>Tra bảng & nội suy</b>: ${interp}</li>
+      <li><b>Hệ số VCF</b> (ASTM 54B, nhóm ${vi.group})<span class="calc">Δt = ${f(r.temp, 1)} − 15 = ${f(vi.dt, 1)} °C; ρ = ${f(vi.rho, 1)} kg/m³; α = ${vi.expr} = ${vi.alpha.toFixed(8)}</span><span class="calc">VCF = e^(−α·Δt·(1 + 0.8·α·Δt)) = <b>${f(r.vcf, 4)}</b></span></li>
+      <li><b>Thể tích ở 15°C</b>: V15 = V × VCF<span class="calc">= ${f(r.volume, 3)} × ${f(r.vcf, 4)} = <b>${f(r.volume15, 3)} m³</b></span></li>
+      <li><b>Hệ số khối lượng</b>: WCF = ρ15 − 0.0011<span class="calc">= ${f(rho, 4)} − 0.0011 = <b>${f(r.wcf, 4)}</b></span></li>
+      <li><b>Khối lượng</b> = V15 × WCF<span class="calc">= ${f(r.volume15, 3)} × ${f(r.wcf, 4)} = <b>${f(r.mass, 2)} MT</b></span></li></ol>`;
+  });
+  html += `<div class="tot">Tổng ${PROD[p]} = ${ok.length > 1 ? ok.map((x) => f(x.r.mass, 2)).join(" + ") + " = " : ""}${f(mt, 2)} MT</div>`;
+  box.innerHTML = html;
+}
+
+function openTankSettings(t) {
+  const c = S.cfg[t.id], rg = E.range(t);
+  openSheet("Cài đặt " + t.name, `
+    <div class="g3">
+      <label class="f"><span>Kiểu đo</span><select data-f="mode"><option value="sounding">Sounding</option><option value="ullage">Ullage</option></select></label>
+      <label class="f"><span>Mốc đo (m)</span><input data-f="offset" ${SNUM} value="${esc(c.offset)}"></label>
+      <label class="f"><span>Cao chuẩn (m)${c.mode === "ullage" ? REQ : ""}</span><input data-f="ullageRef" ${NUM} value="${esc(c.ullageRef)}"></label>
+    </div>
+    <p class="muted">Phạm vi bảng: <span class="num">${f(rg.min, 3)} – ${f(rg.max, 3)} m</span>, tối đa <span class="num">${f(rg.maxVolume, 3)} m³</span>. Mốc đo được cộng vào số đọc thước. Cao chuẩn chỉ dùng cho Ullage. Xem thêm ở tab Hướng dẫn.</p>
+    <details><summary>Xem bảng tra (${t.rows.length} dòng)</summary>
+      <table><thead><tr><th>Sounding</th><th>m³</th><th>LCG</th><th>TCG</th><th>VCG</th><th>FSM</th></tr></thead>
+      <tbody>${t.rows.map((r) => `<tr>${r.map((x) => `<td>${x.toFixed(3)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+    </details>`, (sh) => {
+    sh.querySelector('[data-f="mode"]').value = c.mode;
+    sh.querySelectorAll("[data-f]").forEach((i) => i.addEventListener("change", () => {
+      c[i.dataset.f] = i.dataset.f === "mode" ? i.value : (i.value === "" ? 0 : Number(i.value));
+      save(); renderProduct(t.product);
+      if (i.dataset.f === "mode") openTankSettings(t);
+    }));
+  });
+}
+
+function saveProduct(p) {
+  const { results, mt, rho } = recalc(p);
+  const rows = results.filter((x) => x.r.ok).map(({ t, r }) => ({
+    name: t.name, reading: S.inputs[t.id].reading, temp: f(r.temp, 1), corr: S.inputs[t.id].correction || "0",
+    s: f(r.tableSounding, 3), v: f(r.volume, 3), pct: f(r.percent, 1), vcf: f(r.vcf, 4), mt: f(r.mass, 2),
+  }));
+  if (!rows.length) { toast("Chưa có két nào tính được"); return; }
+  addHistory({ kind: p, note: S.note[p], rho, rows, total: f(mt, 2) });
+}
+
+// ---------- Trộn dầu (FO / DO) ----------
+function blendHints(B) {
+  const a = B.unit === "MT"
+    ? "Khối lượng không đổi theo nhiệt độ. Nhập thêm nhiệt độ từng lô để app ước tính nhiệt độ và thể tích sau khi trộn."
+    : "Thể tích nhập ở nhiệt độ thực tế của lô, app tự quy về 15°C. Bỏ trống nhiệt độ nếu đã là thể tích ở 15°C.";
+  const b = B.rhoMode === "T" ? " Tỷ trọng đo ở nhiệt độ của lô sẽ được tự quy về ρ15 (ASTM 53B)." : "";
+  return a + b;
+}
+function renderBlend(p) {
+  const box = $("scr-" + p).querySelector('[data-view="blend"]');
+  const B = S.blend[p];
+  if (B.rhoMode !== "T") B.rhoMode = "15";
+  box.innerHTML = `
+    <div class="sum one"><div><small>ρ15 ${PROD[p]} sau khi trộn</small><div class="tot"><b data-b="rho">—</b><span>t/m³</span></div>
+      <small data-b="sub">Nhập lượng và tỷ trọng của từng lô</small><small data-b="mix" style="margin-top:4px"></small></div></div>
+    <div class="muted legend">Ô có dấu ${REQ} là bắt buộc. Lô để trống hoàn toàn sẽ được bỏ qua.</div>
+    <div class="card">
+      <h3>Các lô dầu đem trộn</h3>
+      <div class="lbl">Lượng nhập theo</div>
+      <div class="seg full"><button data-u="MT" class="${B.unit === "MT" ? "on" : ""}">Khối lượng (MT)</button><button data-u="M3" class="${B.unit === "M3" ? "on" : ""}">Thể tích (m³)</button></div>
+      <div class="lbl">Tỷ trọng nhập là</div>
+      <div class="seg full"><button data-r="15" class="${B.rhoMode === "15" ? "on" : ""}">ρ15 (theo BDN)</button><button data-r="T" class="${B.rhoMode === "T" ? "on" : ""}">ρ ở nhiệt độ đo</button></div>
+      <p class="muted" style="margin:-2px 0 12px">${blendHints(B)}</p>
+      <div data-b="lots"></div>
+      <div data-b="err"></div>
+      <div class="btns"><button class="sec half" data-b="add">+ Thêm lô</button><button class="sec half" data-b="rob">+ Lấy ROB</button></div>
+    </div>
+    <div class="card">
+      <label class="f"><span>Ghi chú</span><input data-b="note" type="text" enterkeyhint="done" value="${esc(B.note)}" placeholder="VD: Nhận dầu 06/12 trộn với ROB"></label>
+      <div class="btns"><button class="pri" data-b="use">Dùng ρ15 này để tính dầu</button></div>
+      <div class="btns" style="margin-top:10px"><button class="sec half" data-b="save">Lưu vào lịch sử</button><button class="sec half" data-b="clear">Xoá</button></div>
+    </div>
+    <div class="card how" data-b="how"></div>`;
+  const qb = (k) => box.querySelector(`[data-b="${k}"]`);
+  box.querySelectorAll("[data-u]").forEach((b) => b.addEventListener("click", () => { B.unit = b.dataset.u; save(); renderBlend(p); }));
+  box.querySelectorAll("[data-r]").forEach((b) => b.addEventListener("click", () => { B.rhoMode = b.dataset.r; save(); renderBlend(p); }));
+  qb("note").addEventListener("input", (e) => { B.note = e.target.value; save(); });
+  qb("add").addEventListener("click", () => { B.lots.push(blankLot()); save(); renderLots(p); const ins = box.querySelectorAll('[data-l="amt"]'); ins[ins.length - 1].focus(); });
+  qb("rob").addEventListener("click", () => {
+    const { results, mt } = recalc(p);
+    const ok = results.filter((x) => x.r.ok);
+    if (!(mt > 0)) { toast("Chưa có ROB ở phần Tính dầu"); return; }
+    const rho15 = Number(S.rho[p]);
+    const tw = ok.reduce((a, x) => a + x.r.mass * x.r.temp, 0) / mt;        // nhiệt độ trung bình theo khối lượng
+    const v15 = ok.reduce((a, x) => a + x.r.volume15, 0);
+    const vcf = E.vcf54B(rho15, tw);
+    const lot = {
+      name: "ROB hiện tại",
+      amt: B.unit === "MT" ? mt.toFixed(2) : (v15 / vcf).toFixed(3),
+      rho: B.rhoMode === "T" ? (rho15 * vcf).toFixed(4) : String(S.rho[p]),
+      temp: tw.toFixed(1),
+    };
+    const empty = B.lots.findIndex((l) => !l.name && !l.amt && !l.rho && !l.temp);
+    if (empty >= 0) B.lots[empty] = lot; else B.lots.push(lot);
+    save(); renderLots(p); toast("Đã thêm ROB (kèm nhiệt độ) vào danh sách lô");
+  });
+  qb("use").addEventListener("click", () => {
+    const r = recalcBlend(p);
+    if (!r.rows.length || r.errors.length) { toast("Chưa đủ số liệu hợp lệ"); return; }
+    S.rho[p] = r.rho.toFixed(4); S.sub[p] = "calc"; save(); renderProduct(p); window.scrollTo(0, 0);
+    toast(`Đã dùng ρ15 = ${r.rho.toFixed(4)}`);
+  });
+  qb("save").addEventListener("click", () => {
+    const r = recalcBlend(p);
+    if (!r.rows.length || r.errors.length) { toast("Chưa đủ số liệu hợp lệ"); return; }
+    addHistory({
+      kind: "BL", prod: p, unit: B.unit, rhoMode: B.rhoMode, note: B.note, rho: f(r.rho, 4), total: f(r.sumMT, 2), v15: f(r.sumV15, 3),
+      tMix: r.tMix != null ? f(r.tMix, 1) : null, rhoAtMix: r.tMix != null ? f(r.rhoAtMix, 4) : null, vObsMix: r.tMix != null ? f(r.vObsMix, 3) : null,
+      lots: r.rows.map((x) => ({ name: x.name, amt: B.unit === "MT" ? f(x.amt, 2) : f(x.amt, 3), rho: f(x.rho, 4), rhoIn: f(x.rhoIn, 4), temp: x.temp != null ? f(x.temp, 1) : "" })),
+    });
+  });
+  qb("clear").addEventListener("click", () => { B.lots = [blankLot(), blankLot()]; B.note = ""; save(); renderBlend(p); });
+  renderLots(p);
+}
+
+function renderLots(p) {
+  const box = $("scr-" + p).querySelector('[data-view="blend"]'), B = S.blend[p];
+  const wrap = box.querySelector('[data-b="lots"]');
+  wrap.innerHTML = B.lots.map((l, i) => `
+    <div class="lot" data-i="${i}">
+      <div class="lot-h"><input data-l="name" type="text" enterkeyhint="next" placeholder="Lô ${i + 1} (VD: BDN 06/12, ROB)" value="${esc(l.name)}">
+        <button class="x" data-l="del" aria-label="Xoá lô" ${B.lots.length <= 1 ? "disabled" : ""}>✕</button></div>
+      <div class="g3">
+        <label class="f"><span>${B.unit === "MT" ? "Lượng (MT)" : "Thể tích (m³)"}${REQ}</span><input data-l="amt" ${NUM} value="${esc(l.amt)}"></label>
+        <label class="f"><span>${B.rhoMode === "T" ? "ρ đo (t/m³)" : "ρ15 (t/m³)"}${REQ}</span><input data-l="rho" ${NUM} value="${esc(l.rho)}"></label>
+        <label class="f"><span>Nhiệt độ (°C)${B.rhoMode === "T" ? REQ : ""}</span><input data-l="temp" ${SNUM} placeholder="${B.rhoMode === "T" ? "" : "15"}" value="${esc(l.temp || "")}"></label>
+      </div></div>`).join("");
+  wrap.querySelectorAll(".lot").forEach((el) => {
+    const i = Number(el.dataset.i);
+    el.querySelectorAll("input[data-l]").forEach((inp) => inp.addEventListener("input", () => { B.lots[i][inp.dataset.l] = inp.value; save(); recalcBlend(p); }));
+    el.querySelector('[data-l="del"]').addEventListener("click", () => { B.lots.splice(i, 1); save(); renderLots(p); });
+  });
+  recalcBlend(p);
+}
+
+function recalcBlend(p) {
+  const box = $("scr-" + p).querySelector('[data-view="blend"]'), B = S.blend[p];
+  const r = E.blend(B.lots, B.unit, B.rhoMode);
+  const qb = (k) => box.querySelector(`[data-b="${k}"]`);
+  qb("rho").textContent = r.rows.length ? f(r.rho, 4) : "—";
+  qb("sub").textContent = r.rows.length
+    ? `${r.rows.length} lô · tổng ${f(r.sumMT, 2)} MT · ${f(r.sumV15, 3)} m³ ở 15°C` : "Nhập lượng và tỷ trọng của từng lô";
+  qb("mix").textContent = r.tMix != null
+    ? `Sau trộn ≈ ${f(r.tMix, 1)}°C: ρ ${f(r.rhoAtMix, 4)} · thể tích ${f(r.vObsMix, 3)} m³` : "";
+  qb("err").innerHTML = r.errors.map((e) => `<div class="msg err">${esc(e)}</div>`).join("");
+  qb("how").innerHTML = blendHow(p, r, B);
+  return r;
+}
+
+function blendHow(p, r, B) {
+  const unit = B.unit, mode = B.rhoMode;
+  const h = `<h3>Cách tính ra kết quả</h3>`;
+  const warn = `<div class="msg warn">Đây là giá trị tính toán. Nên lấy mẫu sau khi trộn để xác nhận${p === "FO" ? "; với FO khác nguồn, nên thử tính tương thích trước khi trộn để tránh tạo cặn" : ""}.</div>`;
+  const L = [];
+  if (!r.rows.length) {
+    if (mode === "T") L.push(`<li><b>Quy tỷ trọng đo về ρ15</b>: ρ15 = ρ đo / VCF(ρ15, t) – ASTM 53B, tính lặp</li>`);
+    L.push(unit === "MT"
+      ? `<li><b>Quy từng lô về thể tích ở 15°C</b>: V15 = MT / (ρ15 − 0.0011)</li>`
+      : `<li><b>Quy thể tích về 15°C</b>: V15 = V × VCF (VCF theo ρ15 và nhiệt độ của lô, ASTM 54B)</li>`);
+    L.push(`<li><b>Khối lượng thật của từng lô</b> = V15 × ρ15</li>`, `<li><b>ρ15 hỗn hợp</b> = Tổng khối lượng thật / Tổng V15</li>`,
+      `<li><b>Tổng lượng sau trộn</b> (MT)</li>`, `<li><b>Nhiệt độ hỗn hợp</b> (khi nhập đủ nhiệt độ) ≈ Σ(MT × t) / ΣMT; từ đó tính ρ và thể tích thực tế trong két</li>`);
+    return h + `<ol>${L.join("")}</ol><p class="muted" style="margin:8px 0 0">Nhập số liệu các lô, các bước sẽ hiện với chính số của bạn.</p>` + warn;
+  }
+  const R = r.rows, n = (x) => esc(x.name);
+  const lines = (fn) => R.map((x) => `<span class="calc">${n(x)}: ${fn(x)}</span>`).join("");
+  const vacs = R.map((x) => f(x.vac, 3)).join(" + "), v15s = R.map((x) => f(x.v15, 3)).join(" + ");
+  if (mode === "T") L.push(`<li><b>Quy tỷ trọng đo về ρ15</b> (ASTM 53B, tính lặp): ρ15 = ρ đo / VCF${lines((x) => `${f(x.rhoIn, 4)} ở ${f(x.temp, 1)}°C → ${f(x.rhoIn, 4)} / ${f(x.vcf, 4)} = <b>${f(x.rho, 4)}</b>`)}</li>`);
+  if (unit === "MT") {
+    L.push(`<li><b>Quy từng lô về thể tích ở 15°C</b>: V15 = MT / (ρ15 − 0.0011)${lines((x) => `${f(x.amt, 2)} / (${f(x.rho, 4)} − 0.0011) = <b>${f(x.v15, 3)} m³</b>`)}</li>`);
+  } else {
+    L.push(`<li><b>Quy thể tích về 15°C</b>: V15 = V × VCF${lines((x) => x.temp == null
+      ? `không nhập nhiệt độ → coi là thể tích ở 15°C, V15 = <b>${f(x.v15, 3)} m³</b>`
+      : `Δt = ${f(x.temp, 1)} − 15 = ${f(x.temp - 15, 1)}°C, VCF = ${f(x.vcf, 4)} → ${f(x.amt, 3)} × ${f(x.vcf, 4)} = <b>${f(x.v15, 3)} m³</b>`)}</li>`);
+  }
+  L.push(`<li><b>Khối lượng thật của từng lô</b> = V15 × ρ15${lines((x) => `${f(x.v15, 3)} × ${f(x.rho, 4)} = <b>${f(x.vac, 3)} t</b>`)}</li>`);
+  L.push(`<li><b>ρ15 hỗn hợp</b> = Tổng khối lượng thật / Tổng V15<span class="calc">= (${vacs}) / (${v15s})</span><span class="calc">= ${f(r.sumVac, 3)} / ${f(r.sumV15, 3)} = <b>${f(r.rho, 4)} t/m³</b></span></li>`);
+  L.push(unit === "MT"
+    ? `<li><b>Tổng lượng sau trộn</b><span class="calc">= ${R.map((x) => f(x.amt, 2)).join(" + ")} = <b>${f(r.sumMT, 2)} MT</b> (${f(r.sumV15, 3)} m³ ở 15°C)</span></li>`
+    : `<li><b>Tổng khối lượng sau trộn</b> = ΣV15 × (ρ15 trộn − 0.0011)<span class="calc">= ${f(r.sumV15, 3)} × (${f(r.rho, 4)} − 0.0011) = <b>${f(r.sumMT, 2)} MT</b></span></li>`);
+  let extra = "";
+  if (r.tMix != null) {
+    L.push(`<li><b>Nhiệt độ hỗn hợp (ước tính)</b> = Σ(MT × t) / ΣMT<span class="calc">= (${R.map((x) => `${f(x.mt, 2)} × ${f(x.temp, 1)}`).join(" + ")}) / ${f(r.sumMT, 2)} = <b>${f(r.tMix, 1)} °C</b></span></li>`);
+    L.push(`<li><b>Tỷ trọng & thể tích ở ${f(r.tMix, 1)}°C</b>: VCF = ${f(r.vcfMix, 4)}<span class="calc">ρ = ρ15 × VCF = ${f(r.rho, 4)} × ${f(r.vcfMix, 4)} = <b>${f(r.rhoAtMix, 4)} t/m³</b></span><span class="calc">V = V15 / VCF = ${f(r.sumV15, 3)} / ${f(r.vcfMix, 4)} = <b>${f(r.vObsMix, 3)} m³</b> – thể tích thực tế dầu chiếm trong két</span></li>`);
+    extra += `<p class="muted">Nhiệt độ hỗn hợp coi các lô có nhiệt dung riêng như nhau và bỏ qua tổn thất nhiệt; nên đo lại nhiệt độ sau khi trộn.</p>`;
+  } else if (r.someTemp) {
+    extra += `<p class="muted">Nhập nhiệt độ cho tất cả các lô để app ước tính nhiệt độ và thể tích sau khi trộn.</p>`;
+  }
+  if (R.length > 1) extra += unit === "MT"
+    ? `<p class="muted">Cách tính nhanh ρ = ΣMT / Σ(MT/ρ15) = ${f(r.simple, 4)}, gần như trùng kết quả trên. Không lấy trung bình cộng các ρ15 (= ${f(r.mean, 4)}) vì cách đó bỏ qua lượng của từng lô.</p>`
+    : `<p class="muted">Không lấy trung bình cộng các ρ15 (= ${f(r.mean, 4)}) vì cách đó bỏ qua lượng của từng lô.</p>`;
+  return h + `<ol>${L.join("")}</ol>` + extra + warn;
+}
+
+// ---------- Màn hình Thể tích ----------
+const shape = () => SH.byId[S.vol.shape] || SH.list[0];
+const vals = () => (S.vol.vals[S.vol.shape] = S.vol.vals[S.vol.shape] || {});
+
+function renderTiles() {
+  $("tiles").innerHTML = SH.list.map((s) => `
+    <button class="tile${s.id === S.vol.shape ? " on" : ""}" data-id="${s.id}">
+      <svg class="shp" viewBox="0 0 160 120">${s.svg}</svg>${esc(s.name)}</button>`).join("");
+  $("tiles").querySelectorAll(".tile").forEach((b) => b.addEventListener("click", () => {
+    S.vol.shape = b.dataset.id; save(); renderTiles(); renderVolForm();
+    const on = $("tiles").querySelector(".tile.on"); if (on) on.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }));
+}
+
+function renderVolForm() {
+  const s = shape(), v = vals();
+  const field = (key, label, unit, req) => `<label class="f"><span>${esc(label)} (${esc(key)}) · ${unit}${req ? REQ : ""}</span><input data-v="${key}" ${NUM} value="${esc(v[key] == null ? "" : v[key])}"></label>`;
+  $("volForm").innerHTML = `
+    <div class="diagram"><svg class="shp" viewBox="0 0 160 120">${s.svg}</svg>
+      <div><h4>${esc(s.name)}</h4><div class="formula">${esc(s.formula)}</div></div></div>
+    <div class="seg">${Object.keys(SH.UNITS).map((u) => `<button data-u="${u}" class="${u === S.vol.unit ? "on" : ""}">${u}</button>`).join("")}</div>
+    <div class="g2">${s.fields.map(([k, l]) => field(k, l, S.vol.unit, true)).join("")}</div>
+    <div class="muted" style="margin-top:8px">Ô có dấu ${REQ} là bắt buộc. Nhập theo ký hiệu trên hình vẽ.</div>
+    <div class="opt"><div class="g2">
+      ${s.fill ? field("h", "Cao chất lỏng", S.vol.unit, false) : ""}
+      <label class="f"><span>Khối lượng riêng · t/m³</span><input id="volRho" ${NUM} placeholder="Tùy chọn" value="${esc(S.vol.rho)}"></label>
+    </div>${s.fill ? `<div class="muted" style="margin-top:8px">Hai ô này là tùy chọn. h đo từ đáy lên, tối đa bằng ${esc(s.fill)}; bỏ trống để chỉ tính thể tích toàn phần.</div>` : ""}</div>`;
+  $("volForm").querySelectorAll("[data-v]").forEach((i) => i.addEventListener("input", () => { v[i.dataset.v] = i.value; save(); recalcVol(); }));
+  $("volForm").querySelectorAll("[data-u]").forEach((b) => b.addEventListener("click", () => { S.vol.unit = b.dataset.u; save(); renderVolForm(); }));
+  $("volRho").addEventListener("input", (e) => { S.vol.rho = e.target.value; save(); recalcVol(); });
+  recalcVol();
+}
+
+function recalcVol() {
+  const s = shape(), v = vals();
+  const raw = Object.assign({}, v); if (!s.fill) delete raw.h;
+  const r = SH.compute(s, raw, S.vol.unit);
+  const rho = parseFloat(S.vol.rho);
+  const box = $("volRes");
+  renderVolHow(s, r, rho);
+  if (r.missing) {
+    box.innerHTML = `<div><small>Thể tích</small><div class="tot"><b>—</b><span>m³</span></div><small>Nhập: ${r.missing.map((k) => esc(s.fields.find((x) => x[0] === k)[1])).join(", ")}</small></div>`;
+    return r;
+  }
+  if (r.error && r.full == null) {
+    box.innerHTML = `<div><small>Thể tích</small><div class="tot"><b>—</b><span>m³</span></div><small>${esc(r.error)}</small></div>`;
+    return r;
+  }
+  const liquid = r.liquid != null;
+  const main = liquid ? r.liquid : r.full;
+  const rows = [];
+  if (liquid) rows.push(["Thể tích toàn phần", `${f(r.full, 3)} m³`], ["Mức đầy", `${f(r.pct, 1)} %`]);
+  rows.push(["Quy ra lít", `${lit(main)} L`]);
+  if (rho > 0) rows.push(["Khối lượng", `${f(main * rho, 3)} t`]);
+  box.innerHTML = `<div>
+    <small>${liquid ? "Thể tích chất lỏng" : "Thể tích toàn phần"}</small>
+    <div class="tot"><b>${f(main, 3)}</b><span>m³</span></div>
+    ${r.error ? `<small>⚠ ${esc(r.error)}</small>` : ""}
+    <div class="res-rows">${rows.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join("")}</div></div>`;
+  return r;
+}
+
+function renderVolHow(s, r, rho) {
+  const box = $("volHow");
+  let html = `<h3>Cách tính ra kết quả</h3>`;
+  const steps = SH.explain(s, r, S.vol.unit);
+  if (!steps.length) {
+    box.innerHTML = html + `<ol><li><b>Công thức</b>: ${esc(s.formula)}</li>
+      ${s.fill ? `<li><b>Chất lỏng</b>: tính như trên nhưng chỉ lấy phần từ đáy lên tới h</li><li><b>Mức đầy</b> = V(h) / V × 100</li>` : ""}
+      <li><b>Quy ra lít</b> = m³ × 1000${rho > 0 ? "; <b>Khối lượng</b> = V × ρ" : ""}</li></ol>
+      <p class="muted" style="margin:8px 0 0">Nhập đủ các ô có dấu *, các bước sẽ hiện với chính số của bạn.</p>`;
+    return;
+  }
+  const main = r.liquid != null ? r.liquid : r.full;
+  steps.push(`Quy ra lít = ${f(main, 3)} × 1000 = ${lit(main)} L`);
+  if (rho > 0) steps.push(`Khối lượng = V × ρ = ${f(main, 3)} × ${rho} = ${f(main * rho, 3)} t`);
+  box.innerHTML = html + `<ol>${steps.map((x) => `<li><span class="calc" style="color:var(--ink)">${esc(x)}</span></li>`).join("")}</ol>`;
+}
+
+$("volNote").value = S.vol.note || "";
+$("volNote").addEventListener("input", (e) => { S.vol.note = e.target.value; save(); });
+$("volClear").addEventListener("click", () => { S.vol.vals[S.vol.shape] = {}; save(); renderVolForm(); });
+$("volSave").addEventListener("click", () => {
+  const s = shape(), r = recalcVol();
+  if (r.full == null || r.error) { toast("Chưa đủ số liệu hợp lệ"); return; }
+  const v = vals(), rho = parseFloat(S.vol.rho);
+  const main = r.liquid != null ? r.liquid : r.full;
+  addHistory({
+    kind: "VOL", note: S.vol.note, shape: s.name, unit: S.vol.unit,
+    dims: s.fields.map(([k]) => `${k}=${v[k]}`).concat(r.h != null ? [`h=${v.h}`] : []).join(", "),
+    full: f(r.full, 3), liquid: r.liquid != null ? f(r.liquid, 3) : null, pct: r.pct != null ? f(r.pct, 1) : null,
+    mass: rho > 0 ? f(main * rho, 3) : null, total: f(main, 3),
+  });
+});
+
+// ---------- Lịch sử ----------
+function addHistory(entry) {
+  const now = new Date();
+  S.history.unshift(Object.assign({ id: now.getTime(), when: now.toLocaleString("vi-VN") }, entry));
+  save(); renderHist(); toast("Đã lưu vào lịch sử");
+}
+function report(h) {
+  const L = [];
+  if (h.kind === "VOL") {
+    L.push(`THỂ TÍCH – ${h.when}`); if (h.note) L.push(h.note);
+    L.push(`Hình: ${h.shape} (${h.unit})`, `Kích thước: ${h.dims}`, `Toàn phần: ${h.full} m³`);
+    if (h.liquid) L.push(`Chất lỏng: ${h.liquid} m³ (${h.pct}%)`);
+    if (h.mass) L.push(`Khối lượng: ${h.mass} t`);
+    return L.join("\n");
+  }
+  if (h.kind === "BL") {
+    L.push(`TRỘN ${PROD[h.prod].toUpperCase()} – ${h.when}`); if (h.note) L.push(h.note);
+    const u = h.unit === "MT" ? "MT" : "m³";
+    h.lots.forEach((x) => L.push(`${x.name}: ${x.amt} ${u}, ` + (h.rhoMode === "T"
+      ? `ρ đo ${x.rhoIn} ở ${x.temp}°C → ρ15 ${x.rho}` : `ρ15 ${x.rho}${x.temp ? `, ${x.temp}°C` : ""}`)));
+    L.push("", `ρ15 sau trộn: ${h.rho} t/m³`, `Tổng: ${h.total} MT (${h.v15} m³ ở 15°C)`);
+    if (h.tMix) L.push(`Sau trộn ≈ ${h.tMix}°C: ρ ${h.rhoAtMix} t/m³, thể tích ${h.vObsMix} m³`);
+    return L.join("\n");
+  }
+  if (h.kind === "FO" || h.kind === "DO") {
+    L.push(`BÁO CÁO ${PROD[h.kind].toUpperCase()} – ${h.when}`); if (h.note) L.push(h.note);
+    L.push(`ρ15: ${h.rho} t/m³`, "");
+    h.rows.forEach((r) => L.push(`${r.name}: đo ${r.reading} m${Number(r.corr) ? ` (hc ${r.corr})` : ""}, ${r.temp}°C → S ${r.s} m, ${r.v} m³ (${r.pct}%), VCF ${r.vcf}, ${r.mt} MT`));
+    L.push("", `TỔNG ${h.kind}: ${h.total} MT`);
+    return L.join("\n");
+  }
+  L.push(`BÁO CÁO DẦU – ${h.when}`); if (h.note) L.push(h.note);
+  (h.rows || []).forEach((r) => L.push(`${r.name}: ${r.v} m³ (${r.pct}%), ${r.mt} MT`));
+  L.push(`TỔNG FO: ${h.totFO} MT · TỔNG DO: ${h.totDO} MT`);
+  return L.join("\n");
+}
+function copy(text) {
+  const done = () => toast("Đã sao chép");
+  const fb = () => { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} ta.remove(); };
+  try { navigator.clipboard.writeText(text).then(done, fb); } catch (e) { fb(); }
+}
+function renderHist() {
+  const F = [["ALL", "Tất cả"], ["FO", "Dầu FO"], ["DO", "Dầu DO"], ["BL", "Trộn dầu"], ["VOL", "Thể tích"]];
+  $("histChips").innerHTML = F.map(([k, l]) => `<button class="chip${S.histFilter === k ? " on" : ""}" data-k="${k}">${l}</button>`).join("");
+  $("histChips").querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => { S.histFilter = b.dataset.k; save(); renderHist(); }));
+  const items = S.history.filter((h) => S.histFilter === "ALL" || (h.kind || "MIX") === S.histFilter);
+  const box = $("histList");
+  if (!items.length) { box.innerHTML = `<div class="empty">Chưa có kết quả nào được lưu.<br>Bấm “Lưu” ở màn hình tính để lưu lại.</div>`; return; }
+  box.innerHTML = "";
+  items.forEach((h) => {
+    const kind = h.kind || "MIX";
+    const val = kind === "VOL" ? `${h.total} m³` : kind === "MIX" ? `FO ${h.totFO} · DO ${h.totDO}` : kind === "BL" ? `ρ15 ${h.rho}` : `${h.total} MT`;
+    const el = document.createElement("div"); el.className = "hi";
+    el.innerHTML = `<div class="r1"><span class="tag ${kind === "BL" ? h.prod : kind}">${kind === "VOL" ? "TT" : kind === "MIX" ? "Cũ" : kind === "BL" ? "Trộn " + h.prod : kind}</span><span class="when"></span><span class="val"></span></div>
+      <div class="note"></div>
+      <details><summary>Xem chi tiết</summary><pre></pre>
+        <div class="btns"><button class="sec" data-a="copy">Sao chép</button><button class="del" data-a="del">Xoá</button></div></details>`;
+    el.querySelector(".when").textContent = h.when;
+    el.querySelector(".val").textContent = val;
+    const nt = kind === "VOL" ? [h.shape, h.note].filter(Boolean).join(" · ") : h.note;
+    if (nt) el.querySelector(".note").textContent = nt; else el.querySelector(".note").remove();
+    el.querySelector("pre").textContent = report(h);
+    el.querySelector('[data-a="copy"]').onclick = () => copy(report(h));
+    el.querySelector('[data-a="del"]').onclick = () => { S.history = S.history.filter((x) => x.id !== h.id); save(); renderHist(); };
+    box.appendChild(el);
+  });
+}
+
+// ---------- Điều hướng ----------
+function go(tab) {
+  if (!TITLES[tab]) tab = "FO";
+  S.tab = tab; save();
+  document.body.dataset.tab = tab;
+  $("title").textContent = TITLES[tab];
+  document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  document.querySelectorAll(".scr").forEach((x) => x.classList.toggle("on", x.id === "scr-" + tab));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("#nav button").forEach((b) => b.addEventListener("click", () => go(b.dataset.tab)));
+const tick = () => ($("clock").textContent = new Date().toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }));
+tick(); setInterval(tick, 30000);
+
+document.addEventListener("keydown", (e) => {
+  const t = e.target;
+  if (e.key !== "Enter" || t.tagName !== "INPUT") return;
+  e.preventDefault();
+  const scope = t.closest(".sheet") || t.closest(".scr") || document;
+  const list = [...scope.querySelectorAll("input")].filter((i) => i.offsetParent !== null && !i.disabled);
+  const next = list[list.indexOf(t) + 1];
+  if (next) next.focus(); else t.blur();
+});
+document.addEventListener("focusin", (e) => {
+  const t = e.target;
+  if (t.tagName === "INPUT" && t.type === "number") setTimeout(() => { try { t.select(); } catch (_) {} }, 0);
+});
+
+renderProduct("FO"); renderProduct("DO"); renderTiles(); renderVolForm(); renderHist(); go(S.tab);
+}
+</script>
+</body>
+</html>
