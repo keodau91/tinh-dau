@@ -8,7 +8,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // versionCode tăng theo mỗi lần GitHub build để Android cho cài đè bản cũ
-        versionCode (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger() + 100
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger() + 100
         versionName "1.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
