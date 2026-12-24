@@ -24,6 +24,20 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Kiểm tra secret khóa ký
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Chưa có secret KEYSTORE_PASSWORD (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Giải mã khóa ký
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/app/release.p12.enc -out android/app/release.p12 -pass env:KEYSTORE_PASSWORD
+
       - name: Cài thư viện
         run: npm ci
 
@@ -33,24 +47,30 @@ jobs:
       - name: Build web + đồng bộ sang Android
         run: npm run android:sync
 
-      - name: Build APK
+      - name: Build APK (ký bằng khóa cố định)
         working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
 
       - name: Đổi tên file
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk TinhDau-v1.0.${{ github.run_number }}.apk
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          echo "VER=$VER" >> $GITHUB_ENV
+          cp android/app/build/outputs/apk/release/app-release.apk TinhDau-v$VER.apk
+          rm -f android/app/release.p12
 
       - name: Lưu APK (Artifacts)
         uses: actions/upload-artifact@v4
         with:
           name: TinhDau-apk
-          path: TinhDau-v1.0.${{ github.run_number }}.apk
+          path: TinhDau-v${{ env.VER }}.apk
 
       - name: Đăng lên Releases (tải thẳng từ điện thoại)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Tính Dầu v1.0.${{ github.run_number }}
-          files: TinhDau-v1.0.${{ github.run_number }}.apk
+          tag_name: v${{ env.VER }}-b${{ github.run_number }}
+          name: Tính Dầu v${{ env.VER }} (build ${{ github.run_number }})
+          files: TinhDau-v${{ env.VER }}.apk

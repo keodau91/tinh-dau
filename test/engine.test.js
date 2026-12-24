@@ -1,7 +1,7 @@
 const assert = require("assert");
 const E = require("../src/engine.js");
 const TANKS = require("../src/tanks.js");
-const [FO, DO] = TANKS;
+const FO = TANKS.find((k) => k.id === "FOT_P"), DO = TANKS.find((k) => k.id === "DOT_01_S");
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("✓", name); };
@@ -95,3 +95,14 @@ t("ρ nhập ở nhiệt độ đo phải có nhiệt độ", () => {
   near(q.rho, 0.991, 0.0002, "quy về ρ15");
 });
 console.log("Test trộn có nhiệt độ đạt.");
+t("Két F.O.T (S) – FO(1): hợp lệ, tra trúng dòng & nội suy", () => {
+  const T = TANKS.find((k) => k.id === "FOT_S");
+  assert.strictEqual(T.product, "FO1"); assert.strictEqual(T.rows.length, 21);
+  assert.deepStrictEqual(E.validateTable(T), []);
+  near(E.interpolate(T, 5.0).volume, 66.132, 1e-9, "trúng dòng");
+  near(E.interpolate(T, 8.05).volume, 149.947, 1e-9, "đầy");
+  near(E.interpolate(T, 5.25).volume, 66.132 + 0.5 * (80.805 - 66.132), 1e-9, "giữa 2 dòng");
+  // cột tonne của bảng = m³ × SG 0.95 → kiểm tra chéo dữ liệu đã gõ
+  [[149.947, 142.450], [66.132, 62.825], [12.927, 12.280], [1.499, 1.424]].forEach(([v, t]) => near(v * 0.95, t, 0.001, "tonne"));
+});
+console.log("Test két FO(1) đạt.");

@@ -45,7 +45,9 @@ Chạy `npm test` để kiểm tra bảng (sounding và dung tích phải tăng 
 - **Mốc đo:** cộng vào số đọc thước để ra sounding theo bảng. Bảng F.O.T (P) bắt đầu từ 1.250 m.
 - **Hiệu chỉnh (m):** nhập tay cho trim/list ở mỗi lần đo.
 - App không ngoại suy: nếu sounding nằm ngoài phạm vi bảng, app sẽ báo lỗi.
-- Bản APK debug chỉ dùng để cài nội bộ. Muốn đưa lên Google Play thì cần ký bằng release key.
+- APK được ký bằng **khóa cố định** (`android/app/release.p12.enc`, mã hóa AES-256). GitHub Actions giải mã bằng secret
+  `KEYSTORE_PASSWORD`, nên các bản sau cài đè được lên bản cũ mà không mất dữ liệu.
+  Giữ kỹ bản sao lưu khóa + mật khẩu: mất khóa thì bản sau buộc phải gỡ app cũ.
 
 ## Icon & màn hình khởi động
 - Icon riêng của app (máy chính tàu 3 xi-lanh + giọt dầu): `resources/icon-foreground.svg`, bản 512px: `resources/icon-512.png`.

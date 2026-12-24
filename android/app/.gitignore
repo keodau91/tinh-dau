@@ -1,2 +1,5 @@
 /build/*
 !/build/.npmkeep
+
+# khóa ký đã giải mã – không bao giờ commit
+release.p12

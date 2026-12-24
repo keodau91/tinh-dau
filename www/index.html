@@ -9,18 +9,19 @@
 /* Giao diện: nền trung tính, mỗi chức năng một màu nhận diện (FO cam, DO xanh ngọc, Thể tích chàm). */
 :root{
   --bg:#f2f4f7;--card:#fff;--ink:#17212b;--muted:#69737f;--line:#e2e6eb;--soft:#f4f6f8;--input:#fff;
-  --fo:#c2410c;--do:#0f766e;--vol:#4338ca;--nav:#2557a7;--accent:var(--nav);
+  --fo:#c2410c;--fo1:#a16207;--do:#0f766e;--vol:#4338ca;--nav:#2557a7;--accent:var(--nav);
   --err:#b42318;--errbg:#fdecea;--warn:#975a06;--warnbg:#fff4dc;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1318;--card:#171c23;--ink:#e7eaee;--muted:#8f99a6;--line:#2a313b;--soft:#1f252d;--input:#11151a;--err:#f6a59b;--errbg:#3a1815;--warn:#f2c46d;--warnbg:#382a0e;--nav:#6f9be6}}
 :root[data-theme=dark]{--bg:#0f1318;--card:#171c23;--ink:#e7eaee;--muted:#8f99a6;--line:#2a313b;--soft:#1f252d;--input:#11151a;--err:#f6a59b;--errbg:#3a1815;--warn:#f2c46d;--warnbg:#382a0e;--nav:#6f9be6}
-body[data-tab=FO]{--accent:var(--fo)}body[data-tab=DO]{--accent:var(--do)}body[data-tab=VOL]{--accent:var(--vol)}
+body[data-tab=FO]{--accent:var(--fo)}body[data-tab=FO1]{--accent:var(--fo1)}body[data-tab=DO]{--accent:var(--do)}body[data-tab=VOL]{--accent:var(--vol)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Thanh trên & điều hướng */
 .top{position:sticky;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+.top .back{background:none;border:0;min-height:36px;padding:0 6px 0 0;font-size:28px;line-height:1;color:var(--ink);margin:-6px 0}
 .top .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .top h1{font-size:17px;margin:0;font-weight:700}
 .top span{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -91,7 +92,7 @@ details[open]>summary::before{transform:rotate(90deg)}
 </style>
 </head>
 <body data-tab="FO">
-<div class="top"><i class="dot"></i><h1 id="title">Dầu FO</h1><span id="clock"></span></div>
+<div class="top"><button id="back" class="back" hidden aria-label="Quay lại">‹</button><i class="dot"></i><h1 id="title">Dầu FO</h1><span id="clock"></span></div>
 
 <main>
 <style>
@@ -111,6 +112,7 @@ details[open]>summary::before{transform:rotate(90deg)}
 .detail span{color:var(--muted)}.detail b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <section class="scr on" id="scr-FO" data-p="FO"></section>
+<section class="scr" id="scr-FO1" data-p="FO1"></section>
 <section class="scr" id="scr-DO" data-p="DO"></section>
 
 <style>
@@ -153,13 +155,30 @@ details[open]>summary::before{transform:rotate(90deg)}
 .hi{padding:12px 0;border-top:1px solid var(--line)}.hi:first-child{border-top:0;padding-top:0}
 .hi .r1{display:flex;align-items:center;gap:8px}
 .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff;flex:none}
-.tag.FO{background:var(--fo)}.tag.DO{background:var(--do)}.tag.VOL{background:var(--vol)}.tag.MIX{background:#64748b}
+.tag.FO{background:var(--fo)}.tag.FO1{background:var(--fo1)}.tag.DO{background:var(--do)}.tag.VOL{background:var(--vol)}.tag.MIX{background:#64748b}
 .hi .when{font-size:13px;color:var(--muted)}
 .hi .val{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hi .note{font-size:13.5px;margin-top:3px}
-.hi pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,monospace;background:var(--soft);padding:10px;border-radius:10px;margin:8px 0 0}
+.hi pre{white-space:pre-wrap;font:13px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--soft);padding:10px;border-radius:10px;margin:8px 0 0}
 .empty{text-align:center;color:var(--muted);padding:26px 8px}
 </style>
+<style>
+.menu{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;text-align:left;color:var(--ink);min-height:72px}
+.menu .ic{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;color:var(--nav);flex:none}
+.menu .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.menu b{display:block;font-size:16px}
+.menu small{display:block;color:var(--muted);font-weight:400;font-size:13px;margin-top:2px}
+.menu .chev{margin-left:auto;color:var(--muted);font-size:22px}
+.ver{text-align:center;margin-top:18px}
+</style>
+<section class="scr" id="scr-MORE">
+  <button class="menu" data-go="HIST"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+    <span><b>Lịch sử</b><small id="moreHist">Xem lại, sao chép báo cáo đã lưu</small></span><span class="chev">›</span></button>
+  <button class="menu" data-go="GUIDE"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z M5 19.5A1.5 1.5 0 0 0 6.5 21H19 M9 7h6"/></svg></span>
+    <span><b>Hướng dẫn</b><small>Cách dùng, công thức tính, lỗi thường gặp</small></span><span class="chev">›</span></button>
+  <p class="muted ver">Tính Dầu · phiên bản 1.1.0</p>
+</section>
+
 <section class="scr" id="scr-HIST">
   <div class="chips" id="histChips"></div>
   <div class="card" id="histList"></div>
@@ -183,13 +202,14 @@ details[open]>summary::before{transform:rotate(90deg)}
   <div class="card">
     <h3>Bắt đầu nhanh</h3>
     <div class="steps">
-      <div><b>1</b>Chọn tab <b style="display:inline;font-size:inherit;color:var(--fo)">FO</b> hoặc <b style="display:inline;font-size:inherit;color:var(--do)">DO</b>, nhập ρ15 theo BDN</div>
+      <div><b>1</b>Chọn tab <b style="display:inline;font-size:inherit;color:var(--fo)">FO</b>, <b style="display:inline;font-size:inherit;color:var(--fo1)">FO(1)</b> hoặc <b style="display:inline;font-size:inherit;color:var(--do)">DO</b>, nhập ρ15 theo BDN</div>
       <div><b>2</b>Nhập số đo và nhiệt độ của từng két</div>
       <div><b>3</b>Đọc tổng MT, bấm “Lưu kết quả”</div>
     </div>
   </div>
   <div class="card">
-    <details open><summary>Tính dầu FO / DO</summary><div class="body">
+    <details open><summary>Tính dầu FO / FO(1) / DO</summary><div class="body">
+      Mỗi mục có két và ρ15 riêng: <b>Dầu FO</b> là két F.O.T (P), <b>FO(1)</b> là két F.O.T (S), <b>Dầu DO</b> là két D.O.T_01 (S). Hai mục FO có cùng tính năng (tính dầu, trộn dầu, cách tính, lịch sử) nhưng tính và lưu độc lập với nhau.
       <ol>
         <li>Nhập <b>ρ15</b> (khối lượng riêng ở 15°C, đơn vị t/m³, VD <code>0.9910</code>) ở ô trên thẻ tổng. Lấy số này trên phiếu giao dầu (BDN).</li>
         <li>Ở từng két, nhập <b>Số đo</b> (m) đọc trên thước và <b>Nhiệt độ</b> dầu (°C). Hai ô này bắt buộc (có dấu <b class="req">*</b>).</li>
@@ -214,7 +234,7 @@ details[open]>summary::before{transform:rotate(90deg)}
     <details><summary>Trộn dầu – tính ρ15 hỗn hợp</summary><div class="body">
       Dùng khi nhận thêm dầu vào két còn dầu cũ, hoặc trộn nhiều lô có ρ15 khác nhau.
       <ol>
-        <li>Ở màn hình FO hoặc DO, chọn <b>Trộn dầu (ρ15)</b> ở trên cùng.</li>
+        <li>Ở màn hình FO, FO(1) hoặc DO, chọn <b>Trộn dầu (ρ15)</b> ở trên cùng.</li>
         <li>Chọn nhập theo <b>khối lượng (MT)</b>, như ghi trên BDN, hoặc theo <b>thể tích (m³)</b> đo ở nhiệt độ thực tế.</li>
         <li>Chọn loại tỷ trọng: <b>ρ15</b> (theo BDN) hoặc <b>ρ ở nhiệt độ đo</b> (VD đo bằng tỷ trọng kế). Với loại sau, app tự quy về ρ15 và ô nhiệt độ thành bắt buộc.</li>
         <li>Nhập <b>nhiệt độ</b> từng lô. App tự quy thể tích về 15°C và, khi đủ nhiệt độ các lô, ước tính nhiệt độ, tỷ trọng và thể tích thực tế sau khi trộn.</li>
@@ -241,7 +261,7 @@ details[open]>summary::before{transform:rotate(90deg)}
       </ul>
     </div></details>
     <details><summary>Lịch sử &amp; báo cáo</summary><div class="body">
-      Mỗi lần bấm “Lưu”, kết quả được lưu kèm thời gian và ghi chú. Ở tab Lịch sử có thể lọc theo FO, DO hoặc Thể tích, mở <b>Xem chi tiết</b>, rồi bấm <b>Sao chép</b> để dán báo cáo vào Zalo, email hoặc nhật ký.
+      Lịch sử và Hướng dẫn nằm trong mục <b>Khác</b> ở thanh dưới cùng. Mỗi lần bấm “Lưu”, kết quả được lưu kèm thời gian và ghi chú. Ở Lịch sử có thể lọc theo FO, FO(1), DO, Trộn dầu hoặc Thể tích, mở <b>Xem chi tiết</b>, rồi bấm <b>Sao chép</b> để dán báo cáo vào Zalo, email hoặc nhật ký.
     </div></details>
     <details><summary>Công thức tính dầu</summary><div class="body">
       <ol>
@@ -282,10 +302,10 @@ details[open]>summary::before{transform:rotate(90deg)}
 
 <nav id="nav">
   <button data-tab="FO" class="on"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Dầu FO</button>
+  <button data-tab="FO1"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M11 12.2l1.6-1.2V17.5"/></svg>FO(1)</button>
   <button data-tab="DO"><svg viewBox="0 0 24 24"><path d="M4 20V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 20h12M6 8h6M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Dầu DO</button>
   <button data-tab="VOL"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9"/></svg>Thể tích</button>
-  <button data-tab="HIST"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lịch sử</button>
-  <button data-tab="GUIDE"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z M5 19.5A1.5 1.5 0 0 0 6.5 21H19 M9 7h6"/></svg>Hướng dẫn</button>
+  <button data-tab="MORE"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Khác</button>
 </nav>
 
 <script>// Bảng tra két — số hóa từ bảng của nhà máy đóng tàu.
@@ -321,6 +341,36 @@ details[open]>summary::before{transform:rotate(90deg)}
         [2.681, 7.687, 22.815, -5.158, 2.192, 2.769],
         [1.536, 0.154, 24.796, -5.233, 1.524, 0.311],
         [1.250, 0.000, 24.994, -3.510, 1.250, 0.000],
+      ],
+    },
+    {
+      id: "FOT_S",
+      name: "F.O.T (S)",
+      product: "FO1",
+      side: "S",
+      // Bảng gốc: Fuel Oil, SG 0.95, permeability 95%, trim 0, heel 0 (bỏ cột "Capacity tonne" – app tự tính khối lượng)
+      rows: [
+        [8.050, 149.947, 21.058, 5.907, 6.244, 0.000],
+        [8.000, 149.520, 21.050, 5.905, 6.236, 13.005],
+        [7.697, 146.948, 20.999, 5.895, 6.186, 12.703],
+        [7.680, 146.798, 20.996, 5.895, 6.183, 12.684],
+        [7.500, 145.282, 20.965, 5.889, 6.155, 12.486],
+        [7.000, 131.228, 21.008, 5.841, 5.910, 45.998],
+        [6.500, 113.525, 21.123, 5.776, 5.583, 41.036],
+        [6.000, 96.656, 21.263, 5.707, 5.248, 35.530],
+        [5.500, 80.805, 21.433, 5.635, 4.904, 29.836],
+        [5.000, 66.132, 21.642, 5.564, 4.549, 24.372],
+        [4.500, 52.789, 21.902, 5.496, 4.181, 19.452],
+        [4.000, 40.936, 22.221, 5.436, 3.798, 15.246],
+        [3.500, 30.899, 22.578, 5.385, 3.404, 9.549],
+        [3.000, 24.126, 22.649, 5.322, 3.094, 7.128],
+        [2.500, 18.179, 22.700, 5.262, 2.796, 5.234],
+        [2.000, 12.927, 22.746, 5.209, 2.508, 3.904],
+        [1.500, 8.283, 22.805, 5.164, 2.230, 2.887],
+        [1.000, 4.161, 22.925, 5.133, 1.957, 2.137],
+        [0.645, 1.499, 23.319, 5.149, 1.748, 1.731],
+        [0.500, 0.469, 24.655, 5.290, 1.585, 0.572],
+        [0.000, 0.000, 24.994, 3.510, 1.250, 0.000],
       ],
     },
     {
@@ -771,8 +821,12 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const f = (x, d) => (x != null && isFinite(x) ? Number(x).toFixed(d) : "—");
 const lit = (m3) => String(Math.round(m3 * 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u2009");
-const PROD = { FO: "Dầu FO", DO: "Dầu DO" };
-const TITLES = { FO: "Dầu FO", DO: "Dầu DO", VOL: "Thể tích", HIST: "Lịch sử", GUIDE: "Hướng dẫn" };
+const PRODUCTS = ["FO", "FO1", "DO"];
+const PROD = { FO: "Dầu FO", FO1: "Dầu FO(1)", DO: "Dầu DO" };
+const SHORT = { FO: "FO", FO1: "FO(1)", DO: "DO" };
+const isFO = (p) => p === "FO" || p === "FO1";
+const TITLES = { FO: "Dầu FO", FO1: "Dầu FO(1)", DO: "Dầu DO", VOL: "Thể tích", MORE: "Khác", HIST: "Lịch sử", GUIDE: "Hướng dẫn" };
+const IN_MORE = { HIST: 1, GUIDE: 1 };
 const SIDE = { P: "Mạn trái", S: "Mạn phải", C: "Giữa" };
 const REQ = '<b class="req">*</b>';
 const OPT = ' <span style="opacity:.7">(tùy chọn)</span>';
@@ -785,15 +839,17 @@ const GEAR = '<svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 1
 const blankInput = () => ({ reading: "", temp: "", correction: "" });
 const blankLot = () => ({ name: "", amt: "", rho: "", temp: "" });
 const defaults = () => ({
-  tab: "FO", rho: { FO: 0.991, DO: 0.85 }, note: { FO: "", DO: "" },
+  tab: "FO", rho: { FO: 0.991, FO1: 0.991, DO: 0.85 }, note: { FO: "", FO1: "", DO: "" },
   cfg: {}, inputs: {}, history: [], histFilter: "ALL",
   vol: { shape: "hcyl", unit: "m", vals: {}, rho: "", note: "" },
-  sub: { FO: "calc", DO: "calc" },
-  blend: { FO: { unit: "MT", rhoMode: "15", lots: [blankLot(), blankLot()], note: "" }, DO: { unit: "MT", rhoMode: "15", lots: [blankLot(), blankLot()], note: "" } },
+  sub: { FO: "calc", FO1: "calc", DO: "calc" },
+  blend: { FO: { unit: "MT", rhoMode: "15", lots: [blankLot(), blankLot()], note: "" }, FO1: { unit: "MT", rhoMode: "15", lots: [blankLot(), blankLot()], note: "" }, DO: { unit: "MT", rhoMode: "15", lots: [blankLot(), blankLot()], note: "" } },
 });
 let S;
 try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = defaults(); }
 if (typeof S.note !== "object" || !S.note) S.note = { FO: S.note || "", DO: "" };
+S.rho = Object.assign(defaults().rho, S.rho);
+S.note = Object.assign(defaults().note, S.note);
 S.vol = Object.assign(defaults().vol, S.vol);
 S.sub = Object.assign(defaults().sub, S.sub);
 S.blend = Object.assign(defaults().blend, S.blend);
@@ -885,7 +941,7 @@ function tankCard(t) {
 function recalc(p) {
   const sec = $("scr-" + p);
   const rho = rhoOk(p);
-  sec.querySelector('[data-k="rhomsg"]').innerHTML = rho ? "" : `<div class="msg err" style="margin:-4px 0 12px">ρ15 không hợp lệ – nhập theo t/m³, VD ${p === "FO" ? "0.9910" : "0.8500"}.</div>`;
+  sec.querySelector('[data-k="rhomsg"]').innerHTML = rho ? "" : `<div class="msg err" style="margin:-4px 0 12px">ρ15 không hợp lệ – nhập theo t/m³, VD ${isFO(p) ? "0.9910" : "0.8500"}.</div>`;
   let mt = 0, v = 0, count = 0;
   const results = [];
   sec.querySelectorAll(".tank").forEach((el) => {
@@ -966,7 +1022,7 @@ function openTankSettings(t) {
       <label class="f"><span>Mốc đo (m)</span><input data-f="offset" ${SNUM} value="${esc(c.offset)}"></label>
       <label class="f"><span>Cao chuẩn (m)${c.mode === "ullage" ? REQ : ""}</span><input data-f="ullageRef" ${NUM} value="${esc(c.ullageRef)}"></label>
     </div>
-    <p class="muted">Phạm vi bảng: <span class="num">${f(rg.min, 3)} – ${f(rg.max, 3)} m</span>, tối đa <span class="num">${f(rg.maxVolume, 3)} m³</span>. Mốc đo được cộng vào số đọc thước. Cao chuẩn chỉ dùng cho Ullage. Xem thêm ở tab Hướng dẫn.</p>
+    <p class="muted">Phạm vi bảng: <span class="num">${f(rg.min, 3)} – ${f(rg.max, 3)} m</span>, tối đa <span class="num">${f(rg.maxVolume, 3)} m³</span>. Mốc đo được cộng vào số đọc thước. Cao chuẩn chỉ dùng cho Ullage. Xem thêm ở Khác → Hướng dẫn.</p>
     <details><summary>Xem bảng tra (${t.rows.length} dòng)</summary>
       <table><thead><tr><th>Sounding</th><th>m³</th><th>LCG</th><th>TCG</th><th>VCG</th><th>FSM</th></tr></thead>
       <tbody>${t.rows.map((r) => `<tr>${r.map((x) => `<td>${x.toFixed(3)}</td>`).join("")}</tr>`).join("")}</tbody></table>
@@ -1102,7 +1158,7 @@ function recalcBlend(p) {
 function blendHow(p, r, B) {
   const unit = B.unit, mode = B.rhoMode;
   const h = `<h3>Cách tính ra kết quả</h3>`;
-  const warn = `<div class="msg warn">Đây là giá trị tính toán. Nên lấy mẫu sau khi trộn để xác nhận${p === "FO" ? "; với FO khác nguồn, nên thử tính tương thích trước khi trộn để tránh tạo cặn" : ""}.</div>`;
+  const warn = `<div class="msg warn">Đây là giá trị tính toán. Nên lấy mẫu sau khi trộn để xác nhận${isFO(p) ? "; với FO khác nguồn, nên thử tính tương thích trước khi trộn để tránh tạo cặn" : ""}.</div>`;
   const L = [];
   if (!r.rows.length) {
     if (mode === "T") L.push(`<li><b>Quy tỷ trọng đo về ρ15</b>: ρ15 = ρ đo / VCF(ρ15, t) – ASTM 53B, tính lặp</li>`);
@@ -1262,7 +1318,7 @@ function report(h) {
     if (h.tMix) L.push(`Sau trộn ≈ ${h.tMix}°C: ρ ${h.rhoAtMix} t/m³, thể tích ${h.vObsMix} m³`);
     return L.join("\n");
   }
-  if (h.kind === "FO" || h.kind === "DO") {
+  if (PROD[h.kind]) {
     L.push(`BÁO CÁO ${PROD[h.kind].toUpperCase()} – ${h.when}`); if (h.note) L.push(h.note);
     L.push(`ρ15: ${h.rho} t/m³`, "");
     h.rows.forEach((r) => L.push(`${r.name}: đo ${r.reading} m${Number(r.corr) ? ` (hc ${r.corr})` : ""}, ${r.temp}°C → S ${r.s} m, ${r.v} m³ (${r.pct}%), VCF ${r.vcf}, ${r.mt} MT`));
@@ -1280,18 +1336,19 @@ function copy(text) {
   try { navigator.clipboard.writeText(text).then(done, fb); } catch (e) { fb(); }
 }
 function renderHist() {
-  const F = [["ALL", "Tất cả"], ["FO", "Dầu FO"], ["DO", "Dầu DO"], ["BL", "Trộn dầu"], ["VOL", "Thể tích"]];
+  const F = [["ALL", "Tất cả"], ["FO", "Dầu FO"], ["FO1", "FO(1)"], ["DO", "Dầu DO"], ["BL", "Trộn dầu"], ["VOL", "Thể tích"]];
   $("histChips").innerHTML = F.map(([k, l]) => `<button class="chip${S.histFilter === k ? " on" : ""}" data-k="${k}">${l}</button>`).join("");
   $("histChips").querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => { S.histFilter = b.dataset.k; save(); renderHist(); }));
   const items = S.history.filter((h) => S.histFilter === "ALL" || (h.kind || "MIX") === S.histFilter);
   const box = $("histList");
+  $("moreHist").textContent = S.history.length ? `${S.history.length} kết quả đã lưu · xem lại, sao chép báo cáo` : "Xem lại, sao chép báo cáo đã lưu";
   if (!items.length) { box.innerHTML = `<div class="empty">Chưa có kết quả nào được lưu.<br>Bấm “Lưu” ở màn hình tính để lưu lại.</div>`; return; }
   box.innerHTML = "";
   items.forEach((h) => {
     const kind = h.kind || "MIX";
     const val = kind === "VOL" ? `${h.total} m³` : kind === "MIX" ? `FO ${h.totFO} · DO ${h.totDO}` : kind === "BL" ? `ρ15 ${h.rho}` : `${h.total} MT`;
     const el = document.createElement("div"); el.className = "hi";
-    el.innerHTML = `<div class="r1"><span class="tag ${kind === "BL" ? h.prod : kind}">${kind === "VOL" ? "TT" : kind === "MIX" ? "Cũ" : kind === "BL" ? "Trộn " + h.prod : kind}</span><span class="when"></span><span class="val"></span></div>
+    el.innerHTML = `<div class="r1"><span class="tag ${kind === "BL" ? h.prod : kind}">${kind === "VOL" ? "TT" : kind === "MIX" ? "Cũ" : kind === "BL" ? "Trộn " + (SHORT[h.prod] || h.prod) : SHORT[kind] || kind}</span><span class="when"></span><span class="val"></span></div>
       <div class="note"></div>
       <details><summary>Xem chi tiết</summary><pre></pre>
         <div class="btns"><button class="sec" data-a="copy">Sao chép</button><button class="del" data-a="del">Xoá</button></div></details>`;
@@ -1312,11 +1369,15 @@ function go(tab) {
   S.tab = tab; save();
   document.body.dataset.tab = tab;
   $("title").textContent = TITLES[tab];
-  document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  const navTab = IN_MORE[tab] ? "MORE" : tab;
+  document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === navTab));
+  $("back").hidden = !IN_MORE[tab];
   document.querySelectorAll(".scr").forEach((x) => x.classList.toggle("on", x.id === "scr-" + tab));
   window.scrollTo(0, 0);
 }
 document.querySelectorAll("#nav button").forEach((b) => b.addEventListener("click", () => go(b.dataset.tab)));
+document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+$("back").addEventListener("click", () => go("MORE"));
 const tick = () => ($("clock").textContent = new Date().toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }));
 tick(); setInterval(tick, 30000);
 
@@ -1334,7 +1395,7 @@ document.addEventListener("focusin", (e) => {
   if (t.tagName === "INPUT" && t.type === "number") setTimeout(() => { try { t.select(); } catch (_) {} }, 0);
 });
 
-renderProduct("FO"); renderProduct("DO"); renderTiles(); renderVolForm(); renderHist(); go(S.tab);
+PRODUCTS.forEach(renderProduct); renderTiles(); renderVolForm(); renderHist(); go(S.tab);
 }
 </script>
 </body>
