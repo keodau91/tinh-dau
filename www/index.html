@@ -39,6 +39,8 @@ label.f{display:block}
 label.f>span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 input,select{width:100%;font:500 17px system-ui,sans-serif;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--input);color:var(--ink);font-variant-numeric:tabular-nums;min-height:44px}
 input[type=text]{font-size:15px;font-weight:400}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 select{font-size:15px;padding:10px 6px}
 input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
 .g2,.g3{display:grid;gap:10px;align-items:end}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -112,7 +114,6 @@ details[open]>summary::before{transform:rotate(90deg)}
 .detail span{color:var(--muted)}.detail b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <section class="scr on" id="scr-FO" data-p="FO"></section>
-<section class="scr" id="scr-FO1" data-p="FO1"></section>
 <section class="scr" id="scr-DO" data-p="DO"></section>
 
 <style>
@@ -175,12 +176,45 @@ details[open]>summary::before{transform:rotate(90deg)}
 .menu .chev{margin-left:auto;color:var(--muted);font-size:22px}
 .ver{text-align:center;margin-top:18px}
 </style>
+<style>
+.pickrow{display:flex;align-items:center;gap:8px;margin:0 2px 12px;font-size:13.5px;color:var(--muted)}
+.pickrow button{margin-left:auto;background:none;color:var(--accent);padding:6px 4px;min-height:36px;font-size:14px}
+.grp{display:flex;align-items:baseline;gap:8px;margin:18px 4px 8px}.grp b{font-size:15px}.grp span{color:var(--muted);font-size:13px}
+.prof .pr1{display:flex;gap:12px;align-items:flex-start}
+.prof .pn{flex:1}.prof .pn b{display:block;font-size:16px;overflow-wrap:anywhere}.prof .pn small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.prof.on{border-color:#86a9dd}
+.prof .btns{margin-top:12px}.prof .del{padding:12px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer;flex:none;position:relative}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw i{width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.sw input:checked+i{background:#16a34a}.sw input:checked+i::after{left:21px}
+.sw input:focus-visible+i{outline:2px solid var(--nav);outline-offset:2px}
+.scanbox .pri.big{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;font-size:16px}
+.scanbox .pri.big svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.links button{background:none;color:var(--nav);padding:8px 6px;min-height:40px;font-size:14px}
+.tips{margin:10px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.55}
+body[data-tab=TANKS] .pri{background:var(--nav)}
+</style>
+<section class="scr" id="scr-TANKS">
+  <div class="card scanbox">
+    <h3>Thêm két mới từ ảnh bảng tra</h3>
+    <button class="pri big" id="btnScanCam"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/></svg>Chụp bảng tra</button>
+    <div class="btns"><button class="sec half" id="btnScanPick">Chọn ảnh có sẵn</button><button class="sec half" id="btnManual">Nhập tay</button></div>
+    <div class="links"><button id="btnImport">Nhập mã profile</button><button id="btnExportAll">Xuất tất cả két</button></div>
+    <ul class="tips"><li>Chụp thẳng, đủ sáng, lấy trọn bảng kể cả hàng tiêu đề; ảnh CamScanner hoặc ảnh chụp màn hình đều dùng được.</li>
+      <li>Quét chạy offline ngay trên điện thoại. Sau khi quét luôn có bước soát lại với ảnh gốc trước khi lưu.</li></ul>
+  </div>
+  <div id="profList"></div>
+</section>
+
 <section class="scr" id="scr-MORE">
   <button class="menu" data-go="HIST"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
     <span><b>Lịch sử</b><small id="moreHist">Xem lại, sao chép báo cáo đã lưu</small></span><span class="chev">›</span></button>
   <button class="menu" data-go="GUIDE"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z M5 19.5A1.5 1.5 0 0 0 6.5 21H19 M9 7h6"/></svg></span>
     <span><b>Hướng dẫn</b><small>Cách dùng, công thức tính, lỗi thường gặp</small></span><span class="chev">›</span></button>
-  <p class="muted ver">Tính Dầu · phiên bản 1.1.1</p>
+  <p class="muted ver">Tính Dầu · phiên bản 1.2.0</p>
 </section>
 
 <section class="scr" id="scr-HIST">
@@ -206,14 +240,26 @@ details[open]>summary::before{transform:rotate(90deg)}
   <div class="card">
     <h3>Bắt đầu nhanh</h3>
     <div class="steps">
-      <div><b>1</b>Chọn tab <b style="display:inline;font-size:inherit;color:var(--fo)">FO</b>, <b style="display:inline;font-size:inherit;color:var(--fo1)">FO(1)</b> hoặc <b style="display:inline;font-size:inherit;color:var(--do)">DO</b>, nhập ρ15 theo BDN</div>
-      <div><b>2</b>Nhập số đo và nhiệt độ của từng két</div>
+      <div><b>1</b>Vào <b style="display:inline;font-size:inherit;color:var(--nav)">Két</b> bật các két đang dùng (hoặc quét ảnh bảng tra mới)</div>
+      <div><b>2</b>Ở tab <b style="display:inline;font-size:inherit;color:var(--fo)">FO</b>/<b style="display:inline;font-size:inherit;color:var(--do)">DO</b> nhập ρ15, số đo và nhiệt độ từng két</div>
       <div><b>3</b>Đọc tổng MT, bấm “Lưu kết quả”</div>
     </div>
   </div>
   <div class="card">
-    <details open><summary>Tính dầu FO / FO(1) / DO</summary><div class="body">
-      Mỗi mục có két và ρ15 riêng: <b>Dầu FO</b> là két F.O.T (P), <b>FO(1)</b> là két F.O.T (S), <b>Dầu DO</b> là két D.O.T_01 (S). Hai mục FO có cùng tính năng (tính dầu, trộn dầu, cách tính, lịch sử) nhưng tính và lưu độc lập với nhau.
+    <details open><summary>Két (profile) &amp; quét ảnh bảng tra</summary><div class="body">
+      Mỗi két là một <b>profile</b> gồm tên, loại dầu (FO/DO), mạn và bảng tra. Vào mục <b>Két</b> ở thanh dưới để quản lý:
+      <ol>
+        <li><b>Thêm két mới:</b> bấm <b>Chụp bảng tra</b> (hoặc <b>Chọn ảnh có sẵn</b>). App quét số liệu ngay trên điện thoại, không cần mạng.</li>
+        <li><b>Soát lại:</b> app hiện bảng vừa đọc cạnh ảnh gốc và tự kiểm tra – sounding &amp; m³ phải tăng dần, đường cong dung tích phải mượt, nếu bảng có cột tấn thì tấn phải bằng m³ × SG. Ô <b style="color:var(--err)">đỏ</b> là lỗi phải sửa, ô <b style="color:var(--warn)">vàng</b> nên so lại. Chạm ảnh để phóng to, so từng dòng.</li>
+        <li>Điền <b>tên két</b> và <b>loại dầu</b>, đánh dấu “đã so với ảnh gốc” rồi bấm <b>Lưu</b>. Két mới tự bật dùng trong tab FO hoặc DO.</li>
+        <li><b>Bật/tắt “Dùng”</b> để chọn két nào được tính – VD khi đổi tàu chỉ cần bật các két của tàu đó. Tab FO/DO cộng tổng MT các két đang dùng.</li>
+        <li><b>Sửa bảng</b> để chỉnh số, thêm/xoá dòng. <b>Xuất mã</b> để gửi profile qua Zalo sang máy khác; ở máy kia bấm <b>Nhập mã profile</b> rồi dán.</li>
+      </ol>
+      Mẹo chụp: đặt bảng phẳng, chụp thẳng góc, đủ sáng, lấy trọn bảng cả hàng tiêu đề (Sounding, Capacity, LCG…). Ảnh CamScanner hoặc ảnh chụp màn hình cho kết quả tốt nhất. Có thể dán văn bản bảng (VD từ Google Lens) hoặc nhập tay.
+      <div class="note">Luôn so bảng đã quét với ảnh gốc trước khi lưu. Bảng có cột tấn được đối chiếu chéo từng dòng nên an toàn nhất; bảng không có cột tấn chỉ kiểm tra được độ mượt, một số lỗi nhỏ có thể lọt.</div>
+    </div></details>
+    <details><summary>Tính dầu FO / DO</summary><div class="body">
+      Tab <b>Dầu FO</b> và <b>Dầu DO</b> tính từng két đang dùng rồi cộng tổng. Bấm <b>Chọn két ›</b> để bật/tắt két. Nếu một két chứa dầu có ρ15 khác, bấm ⚙ của két đó và nhập <b>ρ15 riêng</b>.
       <ol>
         <li>Nhập <b>ρ15</b> (khối lượng riêng ở 15°C, đơn vị t/m³, VD <code>0.9910</code>) ở ô trên thẻ tổng. Lấy số này trên phiếu giao dầu (BDN).</li>
         <li>Ở từng két, nhập <b>Số đo</b> (m) đọc trên thước và <b>Nhiệt độ</b> dầu (°C). Hai ô này bắt buộc (có dấu <b class="req">*</b>).</li>
@@ -228,7 +274,8 @@ details[open]>summary::before{transform:rotate(90deg)}
         <li><b>Kiểu đo:</b> <i>Sounding</i> đo từ đáy lên mặt dầu; <i>Ullage</i> đo từ miệng ống xuống mặt dầu.</li>
         <li><b>Mốc đo:</b> số được cộng vào số đọc thước để ra sounding theo bảng. VD bảng F.O.T (P) bắt đầu ở 1.250 m. Nếu thước của bạn đo từ đáy két (đọc 0 khi két rỗng) thì nhập <code>1.25</code>.</li>
         <li><b>Cao chuẩn:</b> chiều cao ống đo, chỉ dùng cho kiểu Ullage. Sounding = Cao chuẩn − Ullage.</li>
-        <li>Phần <b>Xem bảng tra</b> dùng để đối chiếu với bảng gốc của tàu.</li>
+        <li><b>ρ15 riêng</b>: dùng khi két này chứa lô dầu khác các két còn lại; bỏ trống để dùng ρ15 chung.</li>
+        <li>Phần <b>Xem bảng tra</b> dùng để đối chiếu với bảng gốc; <b>Sửa bảng tra</b> để chỉnh số.</li>
       </ul>
       Các cài đặt được lưu lại, chỉ cần làm một lần.
     </div></details>
@@ -238,11 +285,11 @@ details[open]>summary::before{transform:rotate(90deg)}
     <details><summary>Trộn dầu – tính ρ15 hỗn hợp</summary><div class="body">
       Dùng khi nhận thêm dầu vào két còn dầu cũ, hoặc trộn nhiều lô có ρ15 khác nhau.
       <ol>
-        <li>Ở màn hình FO, FO(1) hoặc DO, chọn <b>Trộn dầu (ρ15)</b> ở trên cùng.</li>
+        <li>Ở màn hình FO hoặc DO, chọn <b>Trộn dầu (ρ15)</b> ở trên cùng.</li>
         <li>Chọn nhập theo <b>khối lượng (MT)</b>, như ghi trên BDN, hoặc theo <b>thể tích (m³)</b> đo ở nhiệt độ thực tế.</li>
         <li>Chọn loại tỷ trọng: <b>ρ15</b> (theo BDN) hoặc <b>ρ ở nhiệt độ đo</b> (VD đo bằng tỷ trọng kế). Với loại sau, app tự quy về ρ15 và ô nhiệt độ thành bắt buộc.</li>
         <li>Nhập <b>nhiệt độ</b> từng lô. App tự quy thể tích về 15°C và, khi đủ nhiệt độ các lô, ước tính nhiệt độ, tỷ trọng và thể tích thực tế sau khi trộn.</li>
-        <li>Nhập lượng và ρ15 của từng lô. Bấm <b>+ Lấy ROB</b> để đưa lượng dầu đang có trong két (kèm ρ15 và nhiệt độ trung bình) vào thành một lô.</li>
+        <li>Nhập lượng và ρ15 của từng lô. Bấm <b>+ Lấy ROB</b> để đưa lượng dầu đang có của từng két đang dùng (kèm ρ15 và nhiệt độ của két đó) vào thành các lô.</li>
         <li>Bấm <b>Dùng ρ15 này để tính dầu</b> để chuyển ρ15 mới sang phần Tính dầu.</li>
       </ol>
       Cách tính: quy từng lô về V15, nhân với ρ15 để ra khối lượng thật, rồi lấy tổng khối lượng chia tổng V15. Không lấy trung bình cộng các ρ15.
@@ -266,7 +313,7 @@ details[open]>summary::before{transform:rotate(90deg)}
       </ul>
     </div></details>
     <details><summary>Lịch sử &amp; báo cáo</summary><div class="body">
-      Lịch sử và Hướng dẫn nằm trong mục <b>Khác</b> ở thanh dưới cùng. Mỗi lần bấm “Lưu”, kết quả được lưu kèm thời gian và ghi chú. Ở Lịch sử có thể lọc theo FO, FO(1), DO, Trộn dầu hoặc Thể tích, mở <b>Xem chi tiết</b>, rồi bấm <b>Sao chép</b> để dán báo cáo vào Zalo, email hoặc nhật ký.
+      Lịch sử và Hướng dẫn nằm trong mục <b>Khác</b> ở thanh dưới cùng. Mỗi lần bấm “Lưu”, kết quả được lưu kèm thời gian và ghi chú. Ở Lịch sử có thể lọc theo FO, DO, Trộn dầu hoặc Thể tích, mở <b>Xem chi tiết</b>, rồi bấm <b>Sao chép</b> để dán báo cáo vào Zalo, email hoặc nhật ký.
     </div></details>
     <details><summary>Công thức tính dầu</summary><div class="body">
       <ol>
@@ -304,11 +351,61 @@ details[open]>summary::before{transform:rotate(90deg)}
 </style>
 <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="filePick" accept="image/*" hidden>
+<style>
+.busy{position:fixed;inset:0;z-index:11;background:rgba(10,14,20,.5);display:none;align-items:center;justify-content:center}
+.busy.on{display:flex}
+.busy div{background:var(--card);color:var(--ink);border-radius:16px;padding:18px 22px;display:flex;align-items:center;gap:12px;font-weight:600}
+.busy i{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--nav);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.page{position:fixed;inset:0;z-index:8;background:var(--bg);display:none;flex-direction:column}
+.page.on{display:flex}
+body.noscroll{overflow:hidden}
+.page-top{display:flex;align-items:center;gap:8px;background:var(--card);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+.page-top b{font-size:16px;flex:1;text-align:center}
+.page-top button{min-height:40px;padding:8px 12px}
+.page-top .pri{flex:none;background:var(--nav)}
+.page-top .sec{background:none;border:0;color:var(--nav)}
+#edBody{flex:1;overflow:auto;padding:12px 12px calc(24px + env(safe-area-inset-bottom));max-width:720px;width:100%;margin:0 auto;-webkit-overflow-scrolling:touch}
+#edBody .pri{background:var(--nav)}
+.seg.three{grid-template-columns:1fr 1fr 1fr}
+.imgwrap{overflow:auto;max-height:46vh;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:zoom-in}
+.imgwrap img{display:block;width:100%}
+.imgwrap.zoom{max-height:70vh;cursor:zoom-out}.imgwrap.zoom img{width:240%;max-width:none}
+.tscroll{overflow-x:auto;margin:0 -14px;padding:0 14px}
+table.edt{border-collapse:collapse;font-size:13px;min-width:100%}
+table.edt th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:left;padding:4px 3px;white-space:nowrap;background:var(--card)}
+table.edt td{padding:2px;border-radius:8px}
+table.edt td.rn{color:var(--muted);font-size:11.5px;text-align:right;padding-right:6px;font-variant-numeric:tabular-nums}
+table.edt input{width:92px;min-height:38px;padding:6px 7px;font-size:14.5px;border-radius:8px;text-align:right}
+table.edt td.err input{border-color:var(--err);background:var(--errbg);color:var(--err);font-weight:700}
+table.edt td.warn input{border-color:#d9a400;background:var(--warnbg)}
+table.edt tr.err td.rn{color:var(--err);font-weight:700}table.edt tr.warn td.rn{color:var(--warn);font-weight:700}
+table.edt .x{width:36px;min-height:36px;padding:0;background:none;color:var(--muted);font-size:15px}
+.sumrow{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.pill.g{background:#e7f6ec;color:#166534}.pill.e{background:var(--errbg);color:var(--err)}.pill.w{background:var(--warnbg);color:var(--warn)}
+:root[data-theme=dark] .pill.g,:root[data-theme=dark] .msg.ok{background:#14321f;color:#86efac}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pill.g,:root:not([data-theme=light]) .msg.ok{background:#14321f;color:#86efac}}
+.iss{display:block;width:100%;text-align:left;font-size:13px;font-weight:500;padding:8px 10px;border-radius:9px;margin-top:8px;min-height:0}
+.iss.err{background:var(--errbg);color:var(--err)}.iss.warn{background:var(--warnbg);color:var(--warn)}
+.msg.ok{background:#e7f6ec;color:#166534}
+.chk{display:flex;gap:12px;align-items:flex-start;font-size:14px;cursor:pointer}
+.chk input{width:24px;height:24px;min-height:0;flex:none;margin:0;accent-color:var(--nav)}
+textarea.code{width:100%;font:13px/1.4 ui-monospace,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--input);color:var(--ink);resize:vertical}
+</style>
+<div class="busy" id="busy"><div><i></i><span id="busyText">Đang quét…</span></div></div>
+<div class="page" id="editor" role="dialog" aria-modal="true">
+  <div class="page-top"><button class="sec" id="edClose">‹ Huỷ</button><b id="edTitle">Bảng tra</b><button class="pri" id="edSave">Lưu</button></div>
+  <div id="edBody"></div>
+</div>
+
 
 <nav id="nav">
   <button data-tab="FO" class="on"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Dầu FO</button>
-  <button data-tab="FO1"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M11 12.2l1.6-1.2V17.5"/></svg>FO(1)</button>
   <button data-tab="DO"><svg viewBox="0 0 24 24"><path d="M4 20V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 20h12M6 8h6M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Dầu DO</button>
+  <button data-tab="TANKS"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.8" rx="7" ry="2.6"/><path d="M5 5.8v12.4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V5.8 M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6"/></svg>Két</button>
   <button data-tab="VOL"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9"/></svg>Thể tích</button>
   <button data-tab="MORE"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Khác</button>
 </nav>
@@ -419,9 +516,12 @@ details[open]>summary::before{transform:rotate(90deg)}
   const COLS = ["sounding", "volume", "lcg", "tcg", "vcg", "fsm"];
 
   /** Sắp xếp bảng tăng dần theo sounding (bảng gốc in giảm dần). */
+  // Bảng đã sắp xếp được nhớ theo chính mảng rows (sửa bảng = mảng mới → tự tính lại, không lưu lẫn vào dữ liệu két)
+  const SORTED = new WeakMap();
   function sortedRows(tank) {
-    if (!tank._sorted) tank._sorted = tank.rows.slice().sort((a, b) => a[0] - b[0]);
-    return tank._sorted;
+    let r = SORTED.get(tank.rows);
+    if (!r) { r = tank.rows.slice().sort((a, b) => a[0] - b[0]); SORTED.set(tank.rows, r); }
+    return r;
   }
 
   /** Kiểm tra dữ liệu bảng tra: sounding & dung tích phải tăng ngặt. */
@@ -840,19 +940,349 @@ details[open]>summary::before{transform:rotate(90deg)}
   else root.Shapes = api;
 })(this);
 </script>
+<script>// Đọc bảng tra két từ kết quả OCR (ML Kit: blocks → lines → elements có boundingBox/cornerPoints)
+// hoặc từ văn bản thuần. Trả về các dòng [Sounding, m³, LCG, TCG, VCG, FSM] + thông tin két + danh sách lỗi/cảnh báo.
+(function (root) {
+  const NUM_RE = /[-−–]?\d+(?:[.,]\d+)?/g;
+
+  // Sửa lỗi OCR hay gặp trong ô số: O→0, l/I/|→1, S→5, B→8, dấu phẩy → chấm
+  function fixNumeric(t) {
+    let s = String(t).trim();
+    if (!/\d/.test(s)) return s;
+    if (/^[-−–]?[0-9OoQDlI|SsBZ.,:]+$/.test(s)) {
+      s = s.replace(/[OoQD]/g, "0").replace(/[lI|]/g, "1").replace(/[Ss]/g, "5").replace(/B/g, "8").replace(/Z/g, "2").replace(/:/g, ".");
+    }
+    return s.replace(/[−–]/g, "-").replace(/,(?=\d)/g, ".");
+  }
+
+  // ---------- Gom dữ liệu OCR thành các "từ" có toạ độ ----------
+  function tokensFromOcr(ocr) {
+    const toks = [];
+    const angles = [];
+    (ocr.blocks || []).forEach((b) => (b.lines || []).forEach((ln) => {
+      const cp = ln.cornerPoints;
+      if (cp && cp.length >= 2) {
+        const dx = cp[1].x - cp[0].x, dy = cp[1].y - cp[0].y;
+        if (Math.abs(dx) > 20) angles.push(Math.atan2(dy, dx));
+      }
+      const els = ln.elements && ln.elements.length ? ln.elements : [{ text: ln.text, boundingBox: ln.boundingBox }];
+      els.forEach((e) => {
+        const bb = e.boundingBox || ln.boundingBox;
+        if (!bb || !e.text) return;
+        toks.push({ text: e.text, l: bb.left, r: bb.right, t: bb.top, b: bb.bottom });
+      });
+    }));
+    // Chỉnh ảnh nghiêng: xoay toạ độ theo góc trung vị của các dòng chữ
+    angles.sort((a, b) => a - b);
+    const ang = angles.length ? angles[Math.floor(angles.length / 2)] : 0;
+    if (Math.abs(ang) > 0.002) {
+      const c = Math.cos(-ang), s = Math.sin(-ang);
+      toks.forEach((k) => {
+        const rot = (x, y) => [x * c - y * s, x * s + y * c];
+        const [l, t] = rot(k.l, k.t), [r, b] = rot(k.r, k.b);
+        k.l = Math.min(l, r); k.r = Math.max(l, r); k.t = Math.min(t, b); k.b = Math.max(t, b);
+      });
+    }
+    toks.forEach((k) => { k.x = (k.l + k.r) / 2; k.y = (k.t + k.b) / 2; k.h = k.b - k.t; });
+    return { toks, skewDeg: (ang * 180) / Math.PI };
+  }
+
+  // Tách 1 từ có nhiều số dính nhau ("20.983-5.882") thành nhiều số, chia toạ độ theo tỷ lệ ký tự
+  function numbersFromTokens(toks) {
+    const out = [];
+    toks.forEach((k) => {
+      const s = fixNumeric(k.text);
+      if (/[A-Za-z]{2,}/.test(s)) return; // chữ (tên két, tiêu đề)
+      const m = [...s.matchAll(NUM_RE)];
+      if (!m.length) return;
+      const w = (k.r - k.l) / Math.max(1, s.length);
+      m.forEach((mm) => {
+        const txt = mm[0].replace(/[−–]/g, "-").replace(",", ".");
+        const l = k.l + mm.index * w, r = l + mm[0].length * w;
+        out.push({ v: parseFloat(txt), txt, l, r, x: (l + r) / 2, y: k.y, h: k.h, dec: (txt.split(".")[1] || "").length });
+      });
+    });
+    return out;
+  }
+
+  // ---------- Tiêu đề cột ----------
+  const HEAD = [
+    ["S", /^(sounding|ullage|sound|sdg|level|height|h)$/i],
+    ["CAP", /^capacity$|^cap\.?$|^volume$|^vol\.?$/i],
+    ["M3", /^(m\^?3|m³|cu\.?m|m3\)?)$/i],
+    ["T", /^(tonne|tonnes|ton|tons|mt|t)$/i],
+    ["LCG", /^lcg$/i], ["TCG", /^tcg$/i], ["VCG", /^vcg$/i], ["FSM", /^(fsm|fsmom|f\.s\.m\.?)$/i],
+  ];
+  function findHeaders(toks) {
+    const hits = [];
+    toks.forEach((k) => {
+      const w = k.text.replace(/[^A-Za-z0-9^³.]/g, "");
+      HEAD.forEach(([key, re]) => { if (re.test(w)) hits.push({ key, x: k.x, y: k.y, h: k.h, l: k.l, r: k.r }); });
+      if (/^tank\s*name$/i.test(k.text) || /^tankname$/i.test(w)) hits.push({ key: "NAME", x: k.x, y: k.y, l: k.l, r: k.r, h: k.h });
+    });
+    const cols = [];
+    const add = (key, x, y) => { if (!cols.some((c) => c.key === key)) cols.push({ key, x, y }); };
+    hits.filter((h) => ["S", "LCG", "TCG", "VCG", "FSM", "NAME"].includes(h.key)).forEach((h) => add(h.key, h.x, h.y));
+    // "Capacity" → m³ hoặc tấn tuỳ đơn vị ngay bên dưới
+    const caps = hits.filter((h) => h.key === "CAP");
+    caps.forEach((c) => {
+      const unit = hits.filter((u) => (u.key === "M3" || u.key === "T") && u.y > c.y && u.y - c.y < 4 * c.h && Math.abs(u.x - c.x) < 1.2 * (c.r - c.l))
+        .sort((a, b) => (a.y - c.y) - (b.y - c.y))[0];
+      add(unit && unit.key === "T" ? "T" : (cols.some((k) => k.key === "V") ? "T" : "V"), c.x, c.y);
+    });
+    if (!cols.some((c) => c.key === "V")) {
+      const m3 = hits.find((h) => h.key === "M3");
+      if (m3) add("V", m3.x, m3.y);
+    }
+    const headerBottom = hits.length ? Math.max(...hits.map((h) => h.y + h.h / 2)) : -Infinity;
+    return { cols: cols.sort((a, b) => a.x - b.x), headerBottom };
+  }
+
+  // ---------- Gom số thành hàng ----------
+  function groupRows(nums) {
+    if (!nums.length) return [];
+    const hs = nums.map((n) => n.h).sort((a, b) => a - b);
+    const mh = hs[Math.floor(hs.length / 2)] || 10;
+    const sorted = nums.slice().sort((a, b) => a.y - b.y);
+    const rows = [];
+    sorted.forEach((n) => {
+      const last = rows[rows.length - 1];
+      if (last && Math.abs(n.y - last.y) < 0.55 * mh) { last.items.push(n); last.y = last.items.reduce((a, k) => a + k.y, 0) / last.items.length; }
+      else rows.push({ y: n.y, items: [n] });
+    });
+    rows.forEach((r) => r.items.sort((a, b) => a.x - b.x));
+    return rows;
+  }
+
+  // Gom vị trí cột theo mép phải (số căn phải) từ các hàng có đủ số ô nhất
+  function columnCenters(rows) {
+    const counts = {};
+    rows.forEach((r) => (counts[r.items.length] = (counts[r.items.length] || 0) + 1));
+    const K = Number(Object.keys(counts).filter((k) => k >= 2).sort((a, b) => counts[b] - counts[a] || b - a)[0] || 0);
+    if (!K) return [];
+    const full = rows.filter((r) => r.items.length === K);
+    const centers = [];
+    for (let j = 0; j < K; j++) {
+      const xs = full.map((r) => r.items[j].x).sort((a, b) => a - b);
+      centers.push(xs[Math.floor(xs.length / 2)]);
+    }
+    return centers;
+  }
+
+  const ORDER_BY_COUNT = {
+    7: ["S", "V", "T", "LCG", "TCG", "VCG", "FSM"],
+    6: ["S", "V", "LCG", "TCG", "VCG", "FSM"],
+    5: ["S", "V", "LCG", "VCG", "FSM"],
+    4: ["S", "V", "LCG", "VCG"],
+    3: ["S", "V", "T"],
+    2: ["S", "V"],
+  };
+
+  // ---------- Thông tin két ----------
+  function guessMeta(text, toks, nameCol) {
+    const meta = {};
+    const sg = /specific\s*gravity\s*[=:]?\s*([0-9]+[.,][0-9]+)/i.exec(text) || /\bS\.?G\.?\s*[=:]\s*([0-9]+[.,][0-9]+)/i.exec(text);
+    if (sg) meta.sg = parseFloat(sg[1].replace(",", "."));
+    const fluid = /fluid\s*type\s*[=:]?\s*([A-Za-z .]+?)(?:\s{2,}|specific|$)/im.exec(text);
+    if (fluid) meta.fluid = fluid[1].trim();
+    // Tên két: chữ kiểu F.O.T(P), D.O.T_01(S), HFO TK 1P… nằm ở cột tên hoặc bên trái
+    const cand = toks.filter((k) => /[A-Za-z]/.test(k.text) && /[.(_\d]/.test(k.text) && k.text.length >= 3 && !/=|gravity|permeab|trim|heel|sounding|capacity|tonne|m\^3/i.test(k.text));
+    let best = null;
+    if (nameCol) best = cand.filter((k) => Math.abs(k.x - nameCol.x) < 200 && k.y > nameCol.y).sort((a, b) => a.y - b.y)[0];
+    if (!best) best = cand.sort((a, b) => a.x - b.x || a.y - b.y)[0];
+    if (best) meta.name = best.text.replace(/\s+/g, "")
+      .replace(/(^|\.)0(?=\.)/g, "$1O").replace(/\.0([A-Z])/g, ".O$1").replace(/^([A-Z])0\./, "$1O.") // "D.0.T" → "D.O.T"
+      .replace(/\(/, " (");
+    const src = `${meta.name || ""} ${meta.fluid || ""}`;
+    if (/\bD\.?O|diesel|MGO|MDO|gas\s*oil|\bG\.?O\.?T/i.test(src)) meta.product = "DO";
+    else if (/\bF\.?O|fuel|HFO|IFO|VLSFO|bunker/i.test(src)) meta.product = "FO";
+    const side = /\((P|S|C)\)|\b(P|S|C)\s*$/i.exec(meta.name || "");
+    if (side) meta.side = (side[1] || side[2]).toUpperCase();
+    return meta;
+  }
+
+  // ---------- Kiểm tra bảng ----------
+  // Chỉ số các phần tử KHÔNG thuộc dãy tăng dài nhất → nghi đọc sai
+  function notInLIS(vals, strict) {
+    const n = vals.length, len = Array(n).fill(1), prev = Array(n).fill(-1);
+    for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) {
+      if (vals[j] == null || vals[i] == null) continue;
+      const ok = strict ? vals[j] < vals[i] : vals[j] <= vals[i];
+      if (ok && len[j] + 1 > len[i]) { len[i] = len[j] + 1; prev[i] = j; }
+    }
+    let best = 0; for (let i = 1; i < n; i++) if (len[i] > len[best]) best = i;
+    const keep = new Set(); for (let i = best; i >= 0; i = prev[i]) { keep.add(i); if (prev[i] < 0) break; }
+    return vals.map((v, i) => i).filter((i) => vals[i] != null && !keep.has(i));
+  }
+
+  // Dự đoán V[k] bằng nội suy bậc 3 qua 4 điểm gần nhất không gồm k (ở hai đầu bảng dùng 4 điểm một phía)
+  function predictAt(S, V, k) {
+    const n = S.length;
+    let ids = k >= 2 && k <= n - 3 ? [k - 2, k - 1, k + 1, k + 2] : k < 2 ? [k + 1, k + 2, k + 3, k + 4] : [k - 4, k - 3, k - 2, k - 1];
+    if (ids.some((i) => i < 0 || i >= n || i === k)) return null;
+    let pv = 0;
+    for (const a of ids) { let w = 1; for (const b of ids) if (b !== a) w *= (S[k] - S[b]) / (S[a] - S[b]); pv += w * V[a]; }
+    return pv;
+  }
+  function devsOf(S, V) {
+    const d = Array(S.length).fill(0);
+    for (let k = 2; k < S.length - 2; k++) {
+      const pv = predictAt(S, V, k), step = Math.abs(V[k + 1] - V[k - 1]) / 2;
+      if (pv != null && step > 0) d[k] = Math.abs(V[k] - pv) / step;
+    }
+    return d;
+  }
+  function curveSuspects(S, V, thr) {
+    V = V.slice();
+    const found = [], done = Array(S.length).fill(false);
+    for (let it = 0; it < 8; it++) {
+      const d = devsOf(S, V).map((x, i) => (done[i] ? 0 : x));
+      let j = 0; d.forEach((x, i) => { if (x > d[j]) j = i; });
+      if (!(d[j] > thr)) break;
+      let best = null;
+      // chỉ thử các điểm giữa bảng: ở 2 đầu phải ngoại suy, dễ đổ lỗi nhầm cho chỗ két đổi hình dạng thật
+      for (let c = Math.max(2, j - 2); c <= Math.min(S.length - 3, j + 2); c++) {
+        const pv = predictAt(S, V, c);
+        if (pv == null) continue;
+        const V2 = V.slice(); V2[c] = pv;
+        const m = Math.max(...devsOf(S, V2).slice(Math.max(0, j - 4), j + 5));
+        if (!best || m < best.m) best = { k: c, pred: pv, m };
+      }
+      if (best && best.m < thr) { found.push(best); V[best.k] = best.pred; }   // sửa 1 điểm làm cả vùng mượt → đúng là số đọc sai
+      else found.push({ k: j, pred: predictAt(S, V, j) });                     // chỗ két đổi hình dạng thật hoặc lỗi phức tạp → cảnh báo tại chỗ
+      for (let i = Math.max(0, j - 2); i <= Math.min(S.length - 1, j + 2); i++) done[i] = true;
+    }
+    return found;
+  }
+
+  /** rows: [[S,V,LCG,TCG,VCG,FSM]], tonne: [..]|null (cùng thứ tự). Trả về [{row, col, level:'err'|'warn', msg}] */
+  function validate(rows, tonne, sg) {
+    const issues = [];
+    const add = (row, col, level, msg) => issues.push({ row, col, level, msg });
+    if (rows.length < 2) { add(-1, -1, "err", "Bảng cần ít nhất 2 dòng"); return issues; }
+    rows.forEach((r, i) => {
+      if (!isFinite(r[0])) add(i, 0, "err", "Thiếu sounding");
+      if (!isFinite(r[1])) add(i, 1, "err", "Thiếu dung tích m³");
+      if (isFinite(r[1]) && r[1] < 0) add(i, 1, "err", "Dung tích âm");
+      if (r[5] != null && isFinite(r[5]) && r[5] < 0) add(i, 5, "warn", "FSM âm");
+    });
+    // Sắp theo sounding tăng dần để kiểm tra
+    const idx = rows.map((r, i) => i).filter((i) => isFinite(rows[i][0])).sort((a, b) => rows[a][0] - rows[b][0]);
+    for (let k = 1; k < idx.length; k++) if (rows[idx[k]][0] === rows[idx[k - 1]][0]) add(idx[k], 0, "err", "Sounding bị trùng");
+    const vs = idx.map((i) => rows[i][1]);
+    notInLIS(vs, true).forEach((k) => add(idx[k], 1, "err", "Dung tích không tăng theo sounding – có thể đọc sai số"));
+    // Điểm lệch khỏi đường cong dung tích (dùng khi bảng không có cột tấn để đối chiếu).
+    // Dự đoán V từ 4 điểm lân cận (nội suy bậc 3). Khi có vùng lệch > 10% bước, thử "sửa" từng điểm trong vùng
+    // về giá trị dự đoán – điểm nào sửa xong làm cả vùng mượt lại thì đó là số bị đọc sai.
+    const hasTonne = tonne && tonne.some((t) => isFinite(t));
+    const flagged = new Set(issues.filter((x) => x.col === 1).map((x) => x.row));
+    if (!hasTonne && idx.length >= 6) {
+      const S = idx.map((i) => rows[i][0]);
+      let V = idx.map((i) => rows[i][1]);
+      if (S.every(isFinite) && V.every(isFinite)) {
+        for (const c of curveSuspects(S, V, 0.1)) if (!flagged.has(idx[c.k]))
+          add(idx[c.k], 1, "warn", `Dung tích lệch khỏi đường cong (dự đoán ≈ ${c.pred.toFixed(3)}) – so lại với ảnh`);
+      }
+    }
+    const vcg = idx.map((i) => (rows[i][4] == null ? null : rows[i][4]));
+    if (vcg.filter((x) => x != null).length >= 3) notInLIS(vcg, false).forEach((k) => add(idx[k], 4, "warn", "VCG không tăng theo mức dầu – kiểm tra lại"));
+    // Cột tấn = m³ × SG → đối chiếu chéo từng dòng
+    if (tonne && tonne.some((t) => isFinite(t))) {
+      let g = sg;
+      if (!(g > 0)) {
+        const ratios = rows.map((r, i) => (r[1] > 0.5 && tonne[i] > 0 ? tonne[i] / r[1] : null)).filter((x) => x).sort((a, b) => a - b);
+        g = ratios[Math.floor(ratios.length / 2)];
+      }
+      if (g > 0) rows.forEach((r, i) => {
+        if (!isFinite(tonne[i]) || !isFinite(r[1])) return;
+        if (Math.abs(r[1] * g - tonne[i]) > Math.max(0.0021, 0.0005 * tonne[i])) add(i, 1, "err", `m³ × ${g.toFixed(3)} ≠ cột tấn ${tonne[i].toFixed(3)} – số m³ hoặc số tấn bị đọc sai`);
+      });
+    }
+    const minRow = idx[0];
+    if (minRow != null && rows[minRow][1] !== 0) add(minRow, 1, "warn", "Dòng thấp nhất không bằng 0 m³ – kiểm tra còn thiếu dòng đáy két không");
+    return issues;
+  }
+
+  // ---------- Phân tích chính ----------
+  function parse(ocr) {
+    const text = ocr.text || "";
+    const { toks, skewDeg } = tokensFromOcr(ocr);
+    const head = findHeaders(toks);
+    let nums = numbersFromTokens(toks).filter((n) => n.y > head.headerBottom);
+    // Bỏ số trong phần chú thích phía trên/ngoài bảng (SG = 0.95, 95 %, 268…): chỉ giữ các hàng có ≥2 số
+    let rows = groupRows(nums).filter((r) => r.items.length >= 2);
+    const centers = columnCenters(rows);
+    // Gán tên cột: theo tiêu đề nếu đọc được, không thì theo số cột
+    let names;
+    const hdr = head.cols.filter((c) => c.key !== "NAME");
+    if (hdr.length >= 2 && centers.length) {
+      names = centers.map((x) => hdr.reduce((b, c) => (Math.abs(c.x - x) < Math.abs(b.x - x) ? c : b)).key);
+      if (new Set(names).size !== names.length || !names.includes("S") || !names.includes("V")) names = ORDER_BY_COUNT[centers.length] || null;
+    } else names = ORDER_BY_COUNT[centers.length] || null;
+    const out = { rows: [], tonne: null, columns: names || [], skewDeg, meta: guessMeta(text, toks, head.cols.find((c) => c.key === "NAME")), issues: [], decimals: {} };
+    if (!names || centers.length < 2) { out.issues.push({ row: -1, col: -1, level: "err", msg: "Không nhận ra bảng số trong ảnh" }); return out; }
+    const hasT = names.includes("T");
+    const tonne = [];
+    const colW = centers.length > 1 ? Math.min(...centers.slice(1).map((c, i) => c - centers[i])) : 1e9;
+    rows.forEach((r) => {
+      const cell = {};
+      r.items.forEach((n) => {
+        let j = 0; centers.forEach((c, k) => { if (Math.abs(c - n.x) < Math.abs(centers[j] - n.x)) j = k; });
+        if (Math.abs(centers[j] - n.x) > 0.6 * colW) return; // số lạc ngoài cột
+        const key = names[j];
+        if (cell[key] == null) cell[key] = n;
+      });
+      if (!cell.S || !cell.V) return;
+      const g = (k) => (cell[k] ? cell[k].v : null);
+      out.rows.push([g("S"), g("V"), g("LCG"), g("TCG"), g("VCG"), g("FSM")]);
+      tonne.push(g("T"));
+      ["S", "V", "LCG", "TCG", "VCG", "FSM", "T"].forEach((k) => { if (cell[k]) (out.decimals[k] = out.decimals[k] || []).push(cell[k].dec); });
+    });
+    if (hasT) out.tonne = tonne;
+    // Sắp giảm dần như bảng gốc (đầy → rỗng)
+    const order = out.rows.map((r, i) => i).sort((a, b) => out.rows[b][0] - out.rows[a][0]);
+    out.rows = order.map((i) => out.rows[i]);
+    if (out.tonne) out.tonne = order.map((i) => out.tonne[i]);
+    out.issues = validate(out.rows, out.tonne, out.meta.sg);
+    // Số bị mất dấu chấm thập phân (VD 153749 thay cho 153.749)
+    out.rows.forEach((r, i) => r.forEach((v, c) => {
+      if (v != null && c <= 1 && Math.abs(v) >= 1000 && !/\./.test(String(v))) out.issues.push({ row: i, col: c, level: "err", msg: "Có thể mất dấu chấm thập phân" });
+    }));
+    if (Math.abs(skewDeg) > 3) out.issues.push({ row: -1, col: -1, level: "warn", msg: `Ảnh nghiêng khoảng ${Math.abs(skewDeg).toFixed(1)}° – nên chụp thẳng hơn` });
+    return out;
+  }
+
+  /** Văn bản thuần (dán từ Google Lens / Zalo…): mỗi dòng một hàng số */
+  function parseText(text) {
+    const lines = String(text || "").split(/\r?\n/);
+    const blocks = lines.map((ln, i) => {
+      const parts = ln.trim().split(/\s+|\t/).filter(Boolean);
+      let x = 0;
+      const elements = parts.map((p) => { const el = { text: p, boundingBox: { left: x, right: x + p.length * 10, top: i * 30, bottom: i * 30 + 20 } }; x += 150; return el; });
+      return { lines: [{ text: ln, elements }] };
+    });
+    return parse({ text, blocks });
+  }
+
+  const api = { parse, parseText, validate, fixNumeric };
+  if (typeof module !== "undefined") module.exports = api;
+  else root.OcrParse = api;
+})(this);
+</script>
+<script></script>
 <script>
 {
-const E = window.OilEngine, TANKS = window.TANKS, SH = window.Shapes;
+const E = window.OilEngine, TANKS = window.TANKS, SH = window.Shapes, OcrParse = window.OcrParse;
 const KEY = "oilcalc.v1";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const f = (x, d) => (x != null && isFinite(x) ? Number(x).toFixed(d) : "—");
 const lit = (m3) => String(Math.round(m3 * 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u2009");
-const PRODUCTS = ["FO", "FO1", "DO"];
+const PRODUCTS = ["FO", "DO"];
 const PROD = { FO: "Dầu FO", FO1: "Dầu FO(1)", DO: "Dầu DO" };
 const SHORT = { FO: "FO", FO1: "FO(1)", DO: "DO" };
 const isFO = (p) => p === "FO" || p === "FO1";
-const TITLES = { FO: "Dầu FO", FO1: "Dầu FO(1)", DO: "Dầu DO", VOL: "Thể tích", MORE: "Khác", HIST: "Lịch sử", GUIDE: "Hướng dẫn" };
+const TITLES = { FO: "Dầu FO", DO: "Dầu DO", TANKS: "Két (profile)", VOL: "Thể tích", MORE: "Khác", HIST: "Lịch sử", GUIDE: "Hướng dẫn" };
 const IN_MORE = { HIST: 1, GUIDE: 1 };
 const SIDE = { P: "Mạn trái", S: "Mạn phải", C: "Giữa" };
 const REQ = '<b class="req">*</b>';
@@ -880,8 +1310,16 @@ S.note = Object.assign(defaults().note, S.note);
 S.vol = Object.assign(defaults().vol, S.vol);
 S.sub = Object.assign(defaults().sub, S.sub);
 S.blend = Object.assign(defaults().blend, S.blend);
-TANKS.forEach((t) => {
-  S.cfg[t.id] = Object.assign({ mode: "sounding", offset: 0, ullageRef: 0 }, S.cfg[t.id]);
+// Chuyển sang profile két: lần đầu tạo profile từ các bảng có sẵn (FO(1) gộp vào Dầu FO)
+if (!Array.isArray(S.profiles)) {
+  S.profiles = TANKS.map((t) => ({ id: t.id, name: t.name, product: t.product === "FO1" ? "FO" : t.product, side: t.side,
+    rows: t.rows.map((r) => r.slice()), tonne: null, sg: null, note: "", source: "builtin", created: Date.now(), active: true }));
+  // FO(1) từng có ρ15 riêng → giữ lại thành ρ15 riêng của két F.O.T (S)
+  if (S.rho.FO1 != null && Number(S.rho.FO1) !== Number(S.rho.FO)) S.cfg.FOT_S = Object.assign({}, S.cfg.FOT_S, { rho15: String(S.rho.FO1) });
+}
+if (S.tab === "FO1") S.tab = "FO";
+S.profiles.forEach((t) => {
+  S.cfg[t.id] = Object.assign({ mode: "sounding", offset: 0, ullageRef: 0, rho15: "" }, S.cfg[t.id]);
   S.inputs[t.id] = Object.assign(blankInput(), S.inputs[t.id]);
 });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -898,8 +1336,11 @@ function closeSheet() { $("sheetBg").classList.remove("on"); }
 $("sheetBg").addEventListener("click", (e) => { if (e.target.id === "sheetBg") closeSheet(); });
 
 // ---------- Màn hình FO / DO ----------
-const tanksOf = (p) => TANKS.filter((t) => t.product === p);
+const tanksOf = (p) => S.profiles.filter((t) => t.product === p && t.active);
+const getTank = (id) => S.profiles.find((t) => t.id === id);
 const rhoOk = (p) => { const r = parseFloat(S.rho[p]); return r >= 0.6 && r <= 1.2 ? r : null; };
+const rhoOwn = (t) => { const r = parseFloat(S.cfg[t.id] && S.cfg[t.id].rho15); return r >= 0.6 && r <= 1.2 ? r : null; };
+const rhoFor = (t) => rhoOwn(t) || rhoOk(t.product);
 
 function renderProduct(p) {
   const sec = $("scr-" + p);
@@ -923,7 +1364,12 @@ function renderProduct(p) {
   const q = (k) => sec.querySelector(`[data-k="${k}"]`);
   sec.querySelectorAll("[data-sub]").forEach((b) => b.addEventListener("click", () => { S.sub[p] = b.dataset.sub; save(); applySub(p); window.scrollTo(0, 0); }));
   const box = q("tanks");
+  const all = S.profiles.filter((t) => t.product === p);
+  box.innerHTML = tanksOf(p).length
+    ? `<div class="pickrow"><span>${tanksOf(p).length}/${all.length} két đang dùng</span><button data-k="pick">Chọn két ›</button></div>`
+    : `<div class="card empty">Chưa có két ${p} nào đang dùng.<div class="btns" style="justify-content:center"><button class="pri" data-k="pick">Chọn hoặc thêm két</button></div></div>`;
   tanksOf(p).forEach((t) => box.appendChild(tankCard(t)));
+  box.querySelector('[data-k="pick"]').addEventListener("click", () => go("TANKS"));
   q("rho").addEventListener("input", (e) => { S.rho[p] = e.target.value; save(); recalc(p); });
   q("note").addEventListener("input", (e) => { S.note[p] = e.target.value; save(); });
   q("save").addEventListener("click", () => saveProduct(p));
@@ -944,7 +1390,7 @@ function tankCard(t) {
   el.className = "card tank";
   el.dataset.id = t.id;
   el.innerHTML = `
-    <div class="th"><div><b>${esc(t.name)}</b><small>${SIDE[t.side] || ""} · ${f(rg.maxVolume, 3)} m³${c.mode === "ullage" ? " · Ullage" : ""}${Number(c.offset) ? ` · Mốc ${Number(c.offset) > 0 ? "+" : ""}${f(c.offset, 3)}` : ""}</small></div>
+    <div class="th"><div><b>${esc(t.name)}</b><small>${SIDE[t.side] ? SIDE[t.side] + " · " : ""}${f(rg.maxVolume, 3)} m³${c.mode === "ullage" ? " · Ullage" : ""}${Number(c.offset) ? ` · Mốc ${Number(c.offset) > 0 ? "+" : ""}${f(c.offset, 3)}` : ""}${rhoOwn(t) ? ` · ρ15 riêng ${f(rhoOwn(t), 4)}` : ""}</small></div>
       <button class="ibtn" data-k="cfg" aria-label="Cài đặt két">${GEAR}</button></div>
     <div class="g3">
       <label class="f"><span>${c.mode === "ullage" ? "Ullage (m)" : "Số đo (m)"}${REQ}</span><input data-f="reading" ${NUM} value="${esc(inp.reading)}"></label>
@@ -972,9 +1418,10 @@ function recalc(p) {
   let mt = 0, v = 0, count = 0;
   const results = [];
   sec.querySelectorAll(".tank").forEach((el) => {
-    const t = TANKS.find((x) => x.id === el.dataset.id);
-    const r = rho ? E.calcTank(t, S.inputs[t.id], S.cfg[t.id], rho) : { empty: true };
-    results.push({ t, r });
+    const t = getTank(el.dataset.id);
+    const rt = rhoFor(t);
+    const r = rt ? E.calcTank(t, S.inputs[t.id], S.cfg[t.id], rt) : { empty: true };
+    results.push({ t, r, rho: rt });
     const q = (k) => el.querySelector(`[data-k="${k}"]`);
     q("msg").innerHTML = "";
     if (r.ok) {
@@ -998,7 +1445,7 @@ function recalc(p) {
   });
   sec.querySelector('[data-k="mt"]').textContent = f(mt, 2);
   sec.querySelector('[data-k="sub"]').textContent = count
-    ? `${f(v, 3)} m³ ở nhiệt độ đo · ${count}/${tanksOf(p).length} két` : "Chưa có số đo";
+    ? `${f(v, 3)} m³ ở nhiệt độ đo · ${count}/${tanksOf(p).length} két` : tanksOf(p).length ? "Chưa có số đo" : "Chưa chọn két";
   renderHow(p, results, rho, mt);
   return { results, mt, v, rho };
 }
@@ -1019,7 +1466,7 @@ function renderHow(p, results, rho, mt) {
     box.innerHTML = html + HOW_GENERIC + `<p class="muted" style="margin:8px 0 0">Nhập số đo và nhiệt độ, các bước sẽ hiện với chính số của bạn.</p>`;
     return;
   }
-  ok.forEach(({ t, r }) => {
+  ok.forEach(({ t, r, rho }) => {
     const c = S.cfg[t.id], inp = S.inputs[t.id];
     const off = Number(c.offset) || 0, corr = Number(inp.correction) || 0;
     const base = c.mode === "ullage"
@@ -1034,7 +1481,7 @@ function renderHow(p, results, rho, mt) {
       <li><b>Tra bảng & nội suy</b>: ${interp}</li>
       <li><b>Hệ số VCF</b> (ASTM 54B, nhóm ${vi.group})<span class="calc">Δt = ${f(r.temp, 1)} − 15 = ${f(vi.dt, 1)} °C; ρ = ${f(vi.rho, 1)} kg/m³; α = ${vi.expr} = ${vi.alpha.toFixed(8)}</span><span class="calc">VCF = e^(−α·Δt·(1 + 0.8·α·Δt)) = <b>${f(r.vcf, 4)}</b></span></li>
       <li><b>Thể tích ở 15°C</b>: V15 = V × VCF<span class="calc">= ${f(r.volume, 3)} × ${f(r.vcf, 4)} = <b>${f(r.volume15, 3)} m³</b></span></li>
-      <li><b>Hệ số khối lượng</b>: WCF = ρ15 − 0.0011<span class="calc">= ${f(rho, 4)} − 0.0011 = <b>${f(r.wcf, 4)}</b></span></li>
+      <li><b>Hệ số khối lượng</b>: WCF = ρ15${rhoOwn(t) ? " (riêng của két)" : ""} − 0.0011<span class="calc">= ${f(rho, 4)} − 0.0011 = <b>${f(r.wcf, 4)}</b></span></li>
       <li><b>Khối lượng</b> = V15 × WCF<span class="calc">= ${f(r.volume15, 3)} × ${f(r.wcf, 4)} = <b>${f(r.mass, 2)} MT</b></span></li></ol>`;
   });
   html += `<div class="tot">Tổng ${PROD[p]} = ${ok.length > 1 ? ok.map((x) => f(x.r.mass, 2)).join(" + ") + " = " : ""}${f(mt, 2)} MT</div>`;
@@ -1049,13 +1496,23 @@ function openTankSettings(t) {
       <label class="f"><span>Mốc đo (m)</span><input data-f="offset" ${SNUM} value="${esc(c.offset)}"></label>
       <label class="f"><span>Cao chuẩn (m)${c.mode === "ullage" ? REQ : ""}</span><input data-f="ullageRef" ${NUM} value="${esc(c.ullageRef)}"></label>
     </div>
+    <label class="f" style="margin-top:12px"><span>ρ15 riêng của két (t/m³) – bỏ trống để dùng ρ15 chung ${f(rhoOk(t.product), 4)}</span><input data-f="rho15" ${NUM} placeholder="Dùng chung" value="${esc(c.rho15 || "")}"></label>
+    <div id="rhoOwnMsg"></div>
     <p class="muted">Phạm vi bảng: <span class="num">${f(rg.min, 3)} – ${f(rg.max, 3)} m</span>, tối đa <span class="num">${f(rg.maxVolume, 3)} m³</span>. Mốc đo được cộng vào số đọc thước. Cao chuẩn chỉ dùng cho Ullage. Xem thêm ở Khác → Hướng dẫn.</p>
+    <div class="btns"><button class="sec half" id="stEdit">Sửa bảng tra</button><button class="sec half" id="stTanks">Quản lý két</button></div>
     <details><summary>Xem bảng tra (${t.rows.length} dòng)</summary>
       <table><thead><tr><th>Sounding</th><th>m³</th><th>LCG</th><th>TCG</th><th>VCG</th><th>FSM</th></tr></thead>
-      <tbody>${t.rows.map((r) => `<tr>${r.map((x) => `<td>${x.toFixed(3)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+      <tbody>${t.rows.map((r) => `<tr>${r.map((x) => `<td>${x == null ? "—" : x.toFixed(3)}</td>`).join("")}</tr>`).join("")}</tbody></table>
     </details>`, (sh) => {
     sh.querySelector('[data-f="mode"]').value = c.mode;
+    $("stEdit").onclick = async () => { closeSheet(); openEditor(Object.assign(draftFrom(t), { image: await IDB.get(t.id) })); };
+    $("stTanks").onclick = () => { closeSheet(); go("TANKS"); };
     sh.querySelectorAll("[data-f]").forEach((i) => i.addEventListener("change", () => {
+      if (i.dataset.f === "rho15") {
+        const v = i.value.trim(), r = parseFloat(v);
+        if (v && !(r >= 0.6 && r <= 1.2)) { $("rhoOwnMsg").innerHTML = `<div class="msg err">ρ15 phải theo t/m³, VD 0.9800 – chưa lưu.</div>`; return; }
+        $("rhoOwnMsg").innerHTML = ""; c.rho15 = v; save(); renderProduct(t.product); return;
+      }
       c[i.dataset.f] = i.dataset.f === "mode" ? i.value : (i.value === "" ? 0 : Number(i.value));
       save(); renderProduct(t.product);
       if (i.dataset.f === "mode") openTankSettings(t);
@@ -1065,8 +1522,8 @@ function openTankSettings(t) {
 
 function saveProduct(p) {
   const { results, mt, rho } = recalc(p);
-  const rows = results.filter((x) => x.r.ok).map(({ t, r }) => ({
-    name: t.name, reading: S.inputs[t.id].reading, temp: f(r.temp, 1), corr: S.inputs[t.id].correction || "0",
+  const rows = results.filter((x) => x.r.ok).map(({ t, r, rho: rt }) => ({
+    name: t.name, reading: S.inputs[t.id].reading, temp: f(r.temp, 1), corr: S.inputs[t.id].correction || "0", rho15: rhoOwn(t) ? f(rt, 4) : null,
     s: f(r.tableSounding, 3), v: f(r.volume, 3), pct: f(r.percent, 1), vcf: f(r.vcf, 4), mt: f(r.mass, 2),
   }));
   if (!rows.length) { toast("Chưa có két nào tính được"); return; }
@@ -1112,22 +1569,21 @@ function renderBlend(p) {
   qb("note").addEventListener("input", (e) => { B.note = e.target.value; save(); });
   qb("add").addEventListener("click", () => { B.lots.push(blankLot()); save(); renderLots(p); const ins = box.querySelectorAll('[data-l="amt"]'); ins[ins.length - 1].focus(); });
   qb("rob").addEventListener("click", () => {
-    const { results, mt } = recalc(p);
+    const { results } = recalc(p);
     const ok = results.filter((x) => x.r.ok);
-    if (!(mt > 0)) { toast("Chưa có ROB ở phần Tính dầu"); return; }
-    const rho15 = Number(S.rho[p]);
-    const tw = ok.reduce((a, x) => a + x.r.mass * x.r.temp, 0) / mt;        // nhiệt độ trung bình theo khối lượng
-    const v15 = ok.reduce((a, x) => a + x.r.volume15, 0);
-    const vcf = E.vcf54B(rho15, tw);
-    const lot = {
-      name: "ROB hiện tại",
-      amt: B.unit === "MT" ? mt.toFixed(2) : (v15 / vcf).toFixed(3),
-      rho: B.rhoMode === "T" ? (rho15 * vcf).toFixed(4) : String(S.rho[p]),
-      temp: tw.toFixed(1),
-    };
-    const empty = B.lots.findIndex((l) => !l.name && !l.amt && !l.rho && !l.temp);
-    if (empty >= 0) B.lots[empty] = lot; else B.lots.push(lot);
-    save(); renderLots(p); toast("Đã thêm ROB (kèm nhiệt độ) vào danh sách lô");
+    if (!ok.length) { toast("Chưa có ROB ở phần Tính dầu"); return; }
+    ok.forEach(({ t, r, rho }) => {                 // mỗi két một lô, kèm ρ15 và nhiệt độ của két đó
+      const lot = {
+        name: "ROB " + t.name,
+        amt: B.unit === "MT" ? r.mass.toFixed(2) : r.volume.toFixed(3),
+        rho: B.rhoMode === "T" ? (rho * r.vcf).toFixed(4) : f(rho, 4),
+        temp: f(r.temp, 1),
+      };
+      const same = B.lots.findIndex((l) => l.name === lot.name);
+      const empty = B.lots.findIndex((l) => !l.name && !l.amt && !l.rho && !l.temp);
+      if (same >= 0) B.lots[same] = lot; else if (empty >= 0) B.lots[empty] = lot; else B.lots.push(lot);
+    });
+    save(); renderLots(p); toast(`Đã thêm ROB của ${ok.length} két vào danh sách lô`);
   });
   qb("use").addEventListener("click", () => {
     const r = recalcBlend(p);
@@ -1225,6 +1681,382 @@ function blendHow(p, r, B) {
     : `<p class="muted">Không lấy trung bình cộng các ρ15 (= ${f(r.mean, 4)}) vì cách đó bỏ qua lượng của từng lô.</p>`;
   return h + `<ol>${L.join("")}</ol>` + extra + warn;
 }
+
+// ---------- Két (profile): danh sách, quét ảnh, soát/sửa bảng, xuất/nhập ----------
+const SRC_LABEL = { builtin: "Có sẵn", scan: "Quét ảnh", manual: "Nhập tay", import: "Nhập mã" };
+const Cap = window.Capacitor;
+const isNative = () => !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+const plugin = (n) => (isNative() && Cap.isPluginAvailable && Cap.isPluginAvailable(n) ? Cap.registerPlugin(n) : null);
+const newId = () => "P" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const fmtDate = (ms) => (ms ? new Date(ms).toLocaleDateString("vi-VN") : "");
+
+// Ảnh gốc của profile lưu trong IndexedDB (localStorage không đủ chỗ cho ảnh)
+const IDB = {
+  open() {
+    return new Promise((res, rej) => {
+      try { const r = indexedDB.open("tinhdau", 1); r.onupgradeneeded = () => r.result.createObjectStore("img"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+      catch (e) { rej(e); }
+    });
+  },
+  async put(k, v) { try { const db = await this.open(); await new Promise((res, rej) => { const tx = db.transaction("img", "readwrite"); tx.objectStore("img").put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch (e) {} },
+  async get(k) { try { const db = await this.open(); return await new Promise((res) => { const q = db.transaction("img").objectStore("img").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } },
+  async del(k) { try { const db = await this.open(); db.transaction("img", "readwrite").objectStore("img").delete(k); } catch (e) {} },
+};
+
+function downscale(src, max, q) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      res(c.toDataURL("image/jpeg", q));
+    };
+    img.onerror = () => rej(new Error("Không mở được ảnh"));
+    img.src = src;
+  });
+}
+const fileToDataUrl = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
+
+function busy(on, text) { $("busy").classList.toggle("on", !!on); if (text) $("busyText").textContent = text; }
+
+// ---------- Danh sách két ----------
+function profileRange(t) { try { return E.range(t); } catch (e) { return { min: 0, max: 0, maxVolume: 0 }; } }
+function renderProfiles() {
+  const box = $("profList");
+  box.innerHTML = "";
+  PRODUCTS.forEach((p) => {
+    const list = S.profiles.filter((t) => t.product === p);
+    const head = document.createElement("div");
+    head.className = "grp";
+    head.innerHTML = `<b>${PROD[p]}</b><span>${list.length} két · đang dùng ${list.filter((t) => t.active).length}</span>`;
+    box.appendChild(head);
+    if (!list.length) { const e = document.createElement("div"); e.className = "card empty"; e.textContent = "Chưa có két nào."; box.appendChild(e); }
+    list.forEach((t) => {
+      const rg = profileRange(t);
+      const el = document.createElement("div");
+      el.className = "card prof" + (t.active ? " on" : "");
+      el.innerHTML = `
+        <div class="pr1"><div class="pn"><b></b><small>${SIDE[t.side] || "—"} · ${f(rg.maxVolume, 3)} m³ · ${t.rows.length} dòng</small>
+          <small class="src">${SRC_LABEL[t.source] || ""}${t.created && t.source !== "builtin" ? " · " + fmtDate(t.created) : ""}${t.note ? " · " : ""}<span class="nt"></span></small></div>
+          <label class="sw"><input type="checkbox" data-a="active" ${t.active ? "checked" : ""}><i></i><span>Dùng</span></label></div>
+        <div class="btns"><button class="sec half" data-a="edit">Sửa bảng</button><button class="sec half" data-a="export">Xuất mã</button><button class="del" data-a="del" aria-label="Xoá">Xoá</button></div>`;
+      el.querySelector(".pn b").textContent = t.name;
+      el.querySelector(".nt").textContent = t.note || "";
+      el.querySelector('[data-a="active"]').addEventListener("change", (e) => {
+        t.active = e.target.checked; save(); renderProduct(t.product); renderProfiles();
+        toast(t.active ? `Đã dùng ${t.name} trong ${PROD[t.product]}` : `Đã bỏ ${t.name} khỏi ${PROD[t.product]}`);
+      });
+      el.querySelector('[data-a="edit"]').addEventListener("click", async () => openEditor(Object.assign(draftFrom(t), { image: await IDB.get(t.id) })));
+      el.querySelector('[data-a="export"]').addEventListener("click", () => showExport([t]));
+      el.querySelector('[data-a="del"]').addEventListener("click", () => confirmDelete(t));
+      box.appendChild(el);
+    });
+  });
+}
+
+function confirmDelete(t) {
+  openSheet("Xoá két", `<p>Xoá profile <b></b>? Bảng tra, cài đặt và ảnh gốc của két này sẽ bị xoá khỏi máy. Lịch sử đã lưu vẫn giữ nguyên.</p>
+    <p class="muted">Mẹo: bấm “Xuất mã” trước nếu muốn giữ bản sao.</p>
+    <div class="btns"><button class="del half" id="cfDel">Xoá két</button><button class="sec half" id="cfNo">Huỷ</button></div>`, (sh) => {
+    sh.querySelector("p b").textContent = t.name;
+    $("cfNo").onclick = closeSheet;
+    $("cfDel").onclick = () => {
+      S.profiles = S.profiles.filter((x) => x.id !== t.id);
+      delete S.cfg[t.id]; delete S.inputs[t.id]; IDB.del(t.id);
+      save(); closeSheet(); renderProduct(t.product); renderProfiles(); toast("Đã xoá " + t.name);
+    };
+  });
+}
+
+// ---------- Xuất / nhập mã profile ----------
+const CODE_PREFIX = "TINHDAU1:";
+function encodeProfiles(list) {
+  const data = { v: 1, profiles: list.map((t) => ({ name: t.name, product: t.product, side: t.side || "", sg: t.sg || null, note: t.note || "", rows: t.rows, tonne: t.tonne || null,
+    cfg: S.cfg[t.id] ? { mode: S.cfg[t.id].mode, offset: S.cfg[t.id].offset, ullageRef: S.cfg[t.id].ullageRef } : null })) };
+  return CODE_PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+function decodeProfiles(code) {
+  const s = String(code || "").replace(/\s+/g, "");
+  const i = s.indexOf(CODE_PREFIX);
+  if (i < 0) throw new Error("Không phải mã profile của app Tính Dầu");
+  const data = JSON.parse(decodeURIComponent(escape(atob(s.slice(i + CODE_PREFIX.length)))));
+  if (!data || !Array.isArray(data.profiles)) throw new Error("Mã không hợp lệ");
+  return data.profiles;
+}
+function showExport(list) {
+  const code = encodeProfiles(list);
+  openSheet(list.length > 1 ? `Xuất ${list.length} két` : "Xuất mã " + list[0].name, `
+    <p class="muted">Sao chép mã dưới đây rồi gửi qua Zalo/email. Ở máy khác: mục Két → “Nhập mã profile” → dán vào.</p>
+    <textarea class="code" readonly rows="6"></textarea>
+    <div class="btns"><button class="pri" id="cpCode">Sao chép mã</button></div>`, (sh) => {
+    const ta = sh.querySelector("textarea"); ta.value = code;
+    $("cpCode").onclick = () => { ta.select(); copy(code); };
+  });
+}
+function showImport() {
+  openSheet("Nhập mã profile", `
+    <p class="muted">Dán mã bắt đầu bằng <b>TINHDAU1:</b> (xuất từ app Tính Dầu trên máy khác).</p>
+    <textarea class="code" id="impCode" rows="6" placeholder="TINHDAU1:..."></textarea>
+    <div id="impPrev"></div>
+    <div class="btns"><button class="pri" id="impGo" disabled>Nhập</button></div>`, () => {
+    let parsed = null;
+    $("impCode").addEventListener("input", () => {
+      parsed = null; $("impGo").disabled = true;
+      const v = $("impCode").value.trim();
+      if (!v) { $("impPrev").innerHTML = ""; return; }
+      try {
+        const list = decodeProfiles(v);
+        parsed = list.map((p) => {
+          const rows = (p.rows || []).map((r) => r.map((x) => (x == null ? null : Number(x))));
+          const errs = OcrParse.validate(rows, p.tonne, p.sg).filter((x) => x.level === "err");
+          return { p, rows, ok: !!p.name && (p.product === "FO" || p.product === "DO") && !errs.length, err: errs[0] && errs[0].msg };
+        });
+        $("impPrev").innerHTML = parsed.map((x) => `<div class="msg ${x.ok ? "ok" : "err"}">${x.ok ? "✓" : "✕"} ${esc(x.p.name || "(không tên)")} · ${esc(x.p.product || "?")} · ${x.rows.length} dòng${x.ok ? "" : " – " + esc(x.err || "thiếu tên/loại dầu")}</div>`).join("");
+        $("impGo").disabled = !parsed.some((x) => x.ok);
+      } catch (e) { $("impPrev").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+    });
+    $("impGo").addEventListener("click", () => {
+      let n = 0;
+      (parsed || []).filter((x) => x.ok).forEach(({ p, rows }) => {
+        const id = newId();
+        const name = S.profiles.some((t) => t.name === p.name) ? p.name + " (nhập)" : p.name;
+        S.profiles.push({ id, name, product: p.product, side: p.side || "", sg: p.sg || null, note: p.note || "", rows, tonne: p.tonne || null, source: "import", created: Date.now(), active: true });
+        S.cfg[id] = Object.assign({ mode: "sounding", offset: 0, ullageRef: 0 }, p.cfg || {});
+        S.inputs[id] = blankInput();
+        n++;
+      });
+      save(); closeSheet(); PRODUCTS.forEach(renderProduct); renderProfiles(); toast(`Đã nhập ${n} két`);
+    });
+  });
+}
+
+// ---------- Trình soát / sửa bảng tra ----------
+const EC = [ // cột trong trình sửa: [khoá, nhãn, bắt buộc, có thể âm]
+  [0, "Sounding (m)", true, false], [1, "m³", true, false], ["T", "Tấn", false, false],
+  [2, "LCG", false, false], [3, "TCG", false, true], [4, "VCG", false, false], [5, "FSM", false, false],
+];
+let draft = null;
+// Hiện đúng 3 số lẻ như bảng in để dễ so với ảnh (giữ nguyên nếu số có nhiều số lẻ hơn)
+const str = (v) => (v == null || !isFinite(v) ? "" : Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-6 ? Number(v).toFixed(3) : String(v));
+function draftFrom(t) {
+  return { id: t.id, name: t.name, product: t.product, side: t.side || "", sg: t.sg || "", note: t.note || "", source: t.source,
+    rows: t.rows.map((r) => r.map(str)), tonne: t.tonne ? t.tonne.map(str) : null, image: null, scanned: false, checked: true };
+}
+function draftFromScan(res, image) {
+  const m = (res && res.meta) || {};
+  return { id: null, name: m.name || "", product: m.product || "", side: m.side || "", sg: m.sg || "", note: "", source: "scan",
+    rows: res ? res.rows.map((r) => r.map(str)) : [], tonne: res && res.tonne ? res.tonne.map(str) : null,
+    image, scanned: !!res, checked: false, scanNote: res ? null : "noscan", skew: res ? res.skewDeg : 0 };
+}
+const num = (s) => { const v = parseFloat(String(s).replace(",", ".")); return isFinite(v) ? v : null; };
+function draftNumeric() {
+  return { rows: draft.rows.map((r) => [0, 1, 2, 3, 4, 5].map((i) => num(r[i]))), tonne: draft.tonne ? draft.tonne.map(num) : null };
+}
+function draftIssues() {
+  const { rows, tonne } = draftNumeric();
+  if (!rows.length) return [{ row: -1, col: -1, level: "err", msg: "Bảng chưa có dòng nào" }];
+  return OcrParse.validate(rows, tonne, num(draft.sg));
+}
+
+function openEditor(d) {
+  draft = d;
+  const pg = $("editor");
+  pg.classList.add("on");
+  document.body.classList.add("noscroll");
+  $("edTitle").textContent = d.id ? "Sửa bảng tra" : d.source === "scan" ? "Soát bảng vừa quét" : "Nhập bảng tra";
+  const webNoScan = d.source === "scan" && d.scanNote === "noscan";
+  $("edBody").innerHTML = `
+    <div class="card" id="edSum"></div>
+    ${webNoScan ? `<div class="card"><h3>Chưa quét được tự động</h3>
+      <p class="muted" style="margin-top:0">${isNative() ? "Không đọc được chữ trong ảnh. Thử chụp lại thẳng và rõ hơn, hoặc dán văn bản / nhập tay." : "Quét tự động (ML Kit) chỉ chạy trong app Android. Ở bản xem thử này bạn có thể dùng kết quả quét mẫu, dán văn bản bảng, hoặc nhập tay."}</p>
+      <div class="btns">${window.DEMO_OCR ? `<button class="pri half" id="edDemo">Dùng kết quả quét mẫu</button>` : ""}<button class="sec half" id="edPaste">Dán văn bản bảng</button></div></div>` : ""}
+    ${d.image ? `<div class="card"><h3>Ảnh gốc <span class="muted" style="font-weight:400">– chạm để phóng to, so từng dòng</span></h3><div class="imgwrap" id="edImgWrap"><img id="edImg" alt="Ảnh bảng tra"></div></div>` : ""}
+    <div class="card">
+      <h3>Thông tin két</h3>
+      <label class="f"><span>Tên két / profile${REQ}</span><input id="edName" type="text" enterkeyhint="next" placeholder="VD: F.O.T (P) – Tàu Minh Khang"></label>
+      <div class="lbl" style="margin-top:12px">Loại dầu${REQ}</div>
+      <div class="seg full" id="edProd"><button data-v="FO">Dầu FO</button><button data-v="DO">Dầu DO</button></div>
+      <div class="lbl">Mạn</div>
+      <div class="seg full three" id="edSide"><button data-v="P">Trái (P)</button><button data-v="S">Phải (S)</button><button data-v="C">Giữa</button></div>
+      <div class="g2">
+        <label class="f"><span>SG của bảng (để đối chiếu cột tấn)</span><input id="edSg" ${NUM} placeholder="VD 0.95"></label>
+        <label class="f"><span>Ghi chú (tàu, nguồn bảng…)</span><input id="edNote" type="text" enterkeyhint="done"></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Bảng tra <span class="muted" style="font-weight:400" id="edCount"></span></h3>
+      <div class="tscroll"><table class="edt" id="edTable"></table></div>
+      <div class="btns"><button class="sec half" id="edAdd">+ Thêm dòng</button><button class="sec half" id="edSort">Sắp xếp theo sounding</button></div>
+      <div class="btns" style="margin-top:8px"><button class="sec half" id="edTonne"></button><button class="sec half" id="edPaste2">Dán văn bản</button></div>
+    </div>
+    ${d.source === "scan" ? `<label class="chk card"><input type="checkbox" id="edChecked" ${d.checked ? "checked" : ""}><span>Tôi đã so từng dòng trong bảng với ảnh gốc. Số liệu sai sẽ làm tính dầu sai.</span></label>` : ""}
+    <div class="btns" style="margin-bottom:24px"><button class="pri" id="edSave2">Lưu profile</button></div>`;
+  $("edName").value = d.name; $("edSg").value = d.sg || ""; $("edNote").value = d.note || "";
+  const segSet = (id, v) => $(id).querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  segSet("edProd", d.product); segSet("edSide", d.side);
+  $("edProd").querySelectorAll("button").forEach((b) => b.onclick = () => { draft.product = b.dataset.v; segSet("edProd", draft.product); edRefresh(); });
+  $("edSide").querySelectorAll("button").forEach((b) => b.onclick = () => { draft.side = draft.side === b.dataset.v ? "" : b.dataset.v; segSet("edSide", draft.side); });
+  $("edName").oninput = (e) => { draft.name = e.target.value; edRefresh(); };
+  $("edSg").oninput = (e) => { draft.sg = e.target.value; edRefresh(); };
+  $("edNote").oninput = (e) => { draft.note = e.target.value; };
+  if (d.image) { $("edImg").src = d.image; $("edImgWrap").onclick = () => $("edImgWrap").classList.toggle("zoom"); }
+  if ($("edChecked")) $("edChecked").onchange = (e) => { draft.checked = e.target.checked; };
+  $("edAdd").onclick = () => { draft.rows.push(["", "", "", "", "", ""]); if (draft.tonne) draft.tonne.push(""); edTable(); const ins = $("edTable").querySelectorAll('tr:last-child input'); if (ins[0]) ins[0].focus(); };
+  $("edSort").onclick = () => {
+    const idx = draft.rows.map((r, i) => i).sort((a, b) => (num(draft.rows[b][0]) ?? -1e9) - (num(draft.rows[a][0]) ?? -1e9));
+    draft.rows = idx.map((i) => draft.rows[i]); if (draft.tonne) draft.tonne = idx.map((i) => draft.tonne[i]); edTable();
+  };
+  $("edTonne").textContent = d.tonne ? "Bỏ cột tấn" : "+ Cột tấn (đối chiếu)";
+  $("edTonne").onclick = () => { draft.tonne = draft.tonne ? null : draft.rows.map(() => ""); openEditorKeep(); };
+  const pasteFn = () => openPasteSheet();
+  $("edPaste2").onclick = pasteFn;
+  if ($("edPaste")) $("edPaste").onclick = pasteFn;
+  if ($("edDemo")) $("edDemo").onclick = () => {
+    const res = OcrParse.parse(window.DEMO_OCR);
+    openEditor(Object.assign(draftFromScan(res, window.DEMO_IMG || draft.image), { demo: true }));
+    toast("Đã nạp kết quả quét mẫu từ ảnh F.O.T (S)");
+  };
+  $("edSave2").onclick = saveDraft;
+  edTable();
+  $("edBody").scrollTop = 0;
+}
+function openEditorKeep() { const top = $("edBody").scrollTop; openEditor(draft); $("edBody").scrollTop = top; }
+function closeEditor() { $("editor").classList.remove("on"); document.body.classList.remove("noscroll"); draft = null; }
+
+function edTable() {
+  const cols = EC.filter(([k]) => k !== "T" || draft.tonne);
+  $("edTable").innerHTML = `<thead><tr><th>#</th>${cols.map(([k, l, req]) => `<th>${l}${req ? REQ : ""}</th>`).join("")}<th></th></tr></thead>
+    <tbody>${draft.rows.map((r, i) => `<tr data-i="${i}"><td class="rn">${i + 1}</td>${cols.map(([k, , , neg]) => `<td><input data-c="${k}" ${neg ? SNUM : NUM} value="${esc(k === "T" ? draft.tonne[i] : r[k])}"></td>`).join("")}<td><button class="x" data-del="${i}" aria-label="Xoá dòng">✕</button></td></tr>`).join("")}</tbody>`;
+  $("edTable").querySelectorAll("input[data-c]").forEach((inp) => inp.addEventListener("input", () => {
+    const i = Number(inp.closest("tr").dataset.i), c = inp.dataset.c;
+    if (c === "T") draft.tonne[i] = inp.value; else draft.rows[i][Number(c)] = inp.value;
+    clearTimeout(edTable.t); edTable.t = setTimeout(edRefresh, 200);
+  }));
+  $("edTable").querySelectorAll("[data-del]").forEach((b) => b.onclick = () => {
+    const i = Number(b.dataset.del); draft.rows.splice(i, 1); if (draft.tonne) draft.tonne.splice(i, 1); edTable();
+  });
+  edRefresh();
+}
+
+function edRefresh() {
+  if (!draft) return;
+  const iss = draftIssues();
+  const errs = iss.filter((x) => x.level === "err"), warns = iss.filter((x) => x.level === "warn");
+  $("edCount").textContent = `– ${draft.rows.length} dòng`;
+  // tô màu ô có vấn đề
+  $("edTable").querySelectorAll("td").forEach((td) => td.classList.remove("err", "warn"));
+  $("edTable").querySelectorAll("tr").forEach((tr) => tr.classList.remove("err", "warn"));
+  iss.forEach((x) => {
+    if (x.row < 0) return;
+    const tr = $("edTable").querySelector(`tr[data-i="${x.row}"]`);
+    if (!tr) return;
+    tr.classList.add(x.level);
+    const key = x.col === 1 && /tấn/.test(x.msg) ? null : String(x.col);
+    const inp = key != null ? tr.querySelector(`input[data-c="${key}"]`) : null;
+    if (inp) inp.parentElement.classList.add(x.level);
+    if (/tấn/.test(x.msg)) { const a = tr.querySelector('input[data-c="1"]'), b = tr.querySelector('input[data-c="T"]'); [a, b].forEach((e) => e && e.parentElement.classList.add(x.level)); }
+  });
+  const missing = [];
+  if (!draft.name.trim()) missing.push("tên két");
+  if (!draft.product) missing.push("loại dầu");
+  const rowLabel = (x) => (x.row >= 0 ? `Dòng ${x.row + 1}${draft.rows[x.row] && draft.rows[x.row][0] !== "" ? ` (${esc(draft.rows[x.row][0])} m)` : ""}: ` : "");
+  $("edSum").innerHTML = `
+    <div class="sumrow"><span class="pill">${draft.rows.length} dòng</span>
+      <span class="pill ${errs.length ? "e" : "g"}">${errs.length ? errs.length + " lỗi" : "Không có lỗi"}</span>
+      <span class="pill ${warns.length ? "w" : "g"}">${warns.length} cảnh báo</span>
+      ${draft.tonne ? `<span class="pill g">Có cột tấn – đối chiếu chéo</span>` : ""}
+      ${draft.demo ? `<span class="pill w">Dữ liệu mẫu</span>` : ""}</div>
+    ${draft.source === "scan" && draft.scanned ? `<p class="muted" style="margin:10px 0 0">App đã đọc bảng và tự kiểm tra: sounding & m³ tăng dần, độ mượt đường cong${draft.tonne ? ", cột tấn = m³ × SG" : ""}. Ô tô <b style="color:var(--err)">đỏ</b> là lỗi phải sửa, ô <b style="color:var(--warn)">vàng</b> nên so lại với ảnh.</p>` : ""}
+    ${missing.length ? `<div class="msg warn">Cần nhập ${missing.join(" và ")}.</div>` : ""}
+    ${iss.slice(0, 12).map((x) => `<button class="iss ${x.level}" data-row="${x.row}">${rowLabel(x)}${esc(x.msg)}</button>`).join("")}
+    ${iss.length > 12 ? `<p class="muted">… và ${iss.length - 12} mục khác (xem ô tô màu trong bảng)</p>` : ""}`;
+  $("edSum").querySelectorAll(".iss").forEach((b) => b.onclick = () => {
+    const tr = $("edTable").querySelector(`tr[data-i="${b.dataset.row}"]`);
+    if (tr) { tr.scrollIntoView({ block: "center", behavior: "smooth" }); const i = tr.querySelector("td.err input, td.warn input") || tr.querySelector("input"); setTimeout(() => i && i.focus(), 350); }
+  });
+  return { errs, warns, missing };
+}
+
+function openPasteSheet() {
+  openSheet("Dán văn bản bảng tra", `
+    <p class="muted">Dán văn bản bảng (mỗi dòng một hàng số, VD copy từ Google Lens, Zalo, Excel). Thứ tự cột: Sounding, m³, (Tấn), LCG, TCG, VCG, FSM – app tự nhận theo số cột.</p>
+    <textarea class="code" id="pasteTxt" rows="8" placeholder="9.300 153.749 20.983 -5.882 6.196 0.000"></textarea>
+    <div class="btns"><button class="pri" id="pasteGo">Đọc bảng</button></div>`, () => {
+    $("pasteGo").onclick = () => {
+      const res = OcrParse.parseText($("pasteTxt").value);
+      if (!res.rows.length) { toast("Không đọc được dòng số nào"); return; }
+      draft.rows = res.rows.map((r) => r.map(str)); draft.tonne = res.tonne ? res.tonne.map(str) : null;
+      draft.scanned = true; draft.scanNote = null; if (draft.source !== "scan") draft.source = draft.id ? draft.source : "manual";
+      closeSheet(); openEditorKeep(); toast(`Đã đọc ${res.rows.length} dòng`);
+    };
+  });
+}
+
+async function saveDraft() {
+  const { errs, missing } = edRefresh();
+  if (missing.length) { toast("Cần nhập " + missing.join(" và ")); $("edBody").scrollTop = 0; return; }
+  if (errs.length) { toast(`Còn ${errs.length} lỗi trong bảng – sửa các ô tô đỏ trước khi lưu`); $("edBody").scrollTop = 0; return; }
+  if (draft.source === "scan" && !draft.checked) { toast("Hãy so bảng với ảnh gốc rồi đánh dấu xác nhận"); $("edChecked").parentElement.scrollIntoView({ block: "center" }); return; }
+  const { rows, tonne } = draftNumeric();
+  const keep = rows.map((r, i) => i).filter((i) => rows[i][0] != null && rows[i][1] != null);
+  const data = { name: draft.name.trim(), product: draft.product, side: draft.side, sg: num(draft.sg), note: draft.note.trim(),
+    rows: keep.map((i) => rows[i]), tonne: tonne ? keep.map((i) => tonne[i]) : null };
+  let t = draft.id && S.profiles.find((x) => x.id === draft.id);
+  const oldProduct = t && t.product;
+  if (t) Object.assign(t, data);
+  else {
+    t = Object.assign({ id: newId(), source: draft.source === "scan" ? "scan" : "manual", created: Date.now(), active: true }, data);
+    S.profiles.push(t);
+    S.cfg[t.id] = { mode: "sounding", offset: 0, ullageRef: 0 }; S.inputs[t.id] = blankInput();
+  }
+  if (draft.image && !draft.demo) IDB.put(t.id, await downscale(draft.image, 1400, 0.72).catch(() => draft.image));
+  save();
+  closeEditor();
+  renderProduct(t.product); if (oldProduct && oldProduct !== t.product) renderProduct(oldProduct);
+  renderProfiles();
+  toast(`Đã lưu ${t.name} – ${t.active ? "đang dùng trong " + PROD[t.product] : "chưa bật dùng"}`);
+}
+
+// ---------- Quét ảnh ----------
+async function scanFile(file) {
+  if (!file) return;
+  busy(true, "Đang đọc ảnh…");
+  try {
+    const raw = await fileToDataUrl(file);
+    const img = await downscale(raw, 2200, 0.9);
+    let res = null;
+    const TR = plugin("TextRecognition"), FS = plugin("Filesystem");
+    if (TR && FS) {
+      busy(true, "Đang quét số liệu (offline)…");
+      const name = `scan-${Date.now()}.jpg`;
+      const w = await FS.writeFile({ path: name, data: img.split(",")[1], directory: "CACHE" });
+      try { res = OcrParse.parse(await TR.processImage({ path: w.uri })); }
+      finally { FS.deleteFile({ path: name, directory: "CACHE" }).catch(() => {}); }
+      if (!res.rows.length) res = null;
+    }
+    busy(false);
+    openEditor(draftFromScan(res, img));
+    if (res) toast(`Đã quét ${res.rows.length} dòng – hãy soát lại với ảnh`);
+  } catch (e) {
+    busy(false);
+    toast("Lỗi khi quét ảnh: " + (e && e.message ? e.message : e));
+  }
+}
+
+function initProfilesUi() {
+  $("btnScanCam").onclick = () => $("fileCam").click();
+  $("btnScanPick").onclick = () => $("filePick").click();
+  ["fileCam", "filePick"].forEach((id) => $(id).addEventListener("change", (e) => { const fl = e.target.files[0]; e.target.value = ""; scanFile(fl); }));
+  $("btnManual").onclick = () => openEditor({ id: null, name: "", product: "", side: "", sg: "", note: "", source: "manual", rows: [["", "", "", "", "", ""], ["", "", "", "", "", ""], ["", "", "", "", "", ""]], tonne: null, image: null, checked: true });
+  $("btnImport").onclick = showImport;
+  $("btnExportAll").onclick = () => (S.profiles.length ? showExport(S.profiles) : toast("Chưa có két nào"));
+  $("edClose").onclick = closeEditor;
+  $("edSave").onclick = saveDraft;
+  renderProfiles();
+}
+
 
 // ---------- Màn hình Thể tích ----------
 const shape = () => SH.byId[S.vol.shape] || SH.list[0];
@@ -1374,7 +2206,7 @@ function report(h) {
   if (PROD[h.kind]) {
     L.push(`BÁO CÁO ${PROD[h.kind].toUpperCase()} – ${h.when}`); if (h.note) L.push(h.note);
     L.push(`ρ15: ${h.rho} t/m³`, "");
-    h.rows.forEach((r) => L.push(`${r.name}: đo ${r.reading} m${Number(r.corr) ? ` (hc ${r.corr})` : ""}, ${r.temp}°C → S ${r.s} m, ${r.v} m³ (${r.pct}%), VCF ${r.vcf}, ${r.mt} MT`));
+    h.rows.forEach((r) => L.push(`${r.name}: đo ${r.reading} m${Number(r.corr) ? ` (hc ${r.corr})` : ""}${r.rho15 ? `, ρ15 ${r.rho15}` : ""}, ${r.temp}°C → S ${r.s} m, ${r.v} m³ (${r.pct}%), VCF ${r.vcf}, ${r.mt} MT`));
     L.push("", `TỔNG ${h.kind}: ${h.total} MT`);
     return L.join("\n");
   }
@@ -1389,7 +2221,7 @@ function copy(text) {
   try { navigator.clipboard.writeText(text).then(done, fb); } catch (e) { fb(); }
 }
 function renderHist() {
-  const F = [["ALL", "Tất cả"], ["FO", "Dầu FO"], ["FO1", "FO(1)"], ["DO", "Dầu DO"], ["BL", "Trộn dầu"], ["VOL", "Thể tích"]];
+  const F = [["ALL", "Tất cả"], ["FO", "Dầu FO"], ...(S.history.some((h) => h.kind === "FO1" || h.prod === "FO1") ? [["FO1", "FO(1)"]] : []), ["DO", "Dầu DO"], ["BL", "Trộn dầu"], ["VOL", "Thể tích"]];
   $("histChips").innerHTML = F.map(([k, l]) => `<button class="chip${S.histFilter === k ? " on" : ""}" data-k="${k}">${l}</button>`).join("");
   $("histChips").querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => { S.histFilter = b.dataset.k; save(); renderHist(); }));
   const items = S.history.filter((h) => S.histFilter === "ALL" || (h.kind || "MIX") === S.histFilter);
@@ -1438,7 +2270,7 @@ document.addEventListener("keydown", (e) => {
   const t = e.target;
   if (e.key !== "Enter" || t.tagName !== "INPUT") return;
   e.preventDefault();
-  const scope = t.closest(".sheet") || t.closest(".scr") || document;
+  const scope = t.closest(".sheet") || t.closest(".page") || t.closest(".scr") || document;
   const list = [...scope.querySelectorAll("input")].filter((i) => i.offsetParent !== null && !i.disabled);
   const next = list[list.indexOf(t) + 1];
   if (next) next.focus(); else t.blur();
@@ -1448,7 +2280,7 @@ document.addEventListener("focusin", (e) => {
   if (t.tagName === "INPUT" && t.type === "number") setTimeout(() => { try { t.select(); } catch (_) {} }, 0);
 });
 
-PRODUCTS.forEach(renderProduct); renderTiles(); renderVolForm(); renderHist(); go(S.tab);
+PRODUCTS.forEach(renderProduct); initProfilesUi(); renderTiles(); renderVolForm(); renderHist(); go(S.tab);
 }
 </script>
 </body>

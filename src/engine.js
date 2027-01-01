@@ -3,9 +3,12 @@
   const COLS = ["sounding", "volume", "lcg", "tcg", "vcg", "fsm"];
 
   /** Sắp xếp bảng tăng dần theo sounding (bảng gốc in giảm dần). */
+  // Bảng đã sắp xếp được nhớ theo chính mảng rows (sửa bảng = mảng mới → tự tính lại, không lưu lẫn vào dữ liệu két)
+  const SORTED = new WeakMap();
   function sortedRows(tank) {
-    if (!tank._sorted) tank._sorted = tank.rows.slice().sort((a, b) => a[0] - b[0]);
-    return tank._sorted;
+    let r = SORTED.get(tank.rows);
+    if (!r) { r = tank.rows.slice().sort((a, b) => a[0] - b[0]); SORTED.set(tank.rows, r); }
+    return r;
   }
 
   /** Kiểm tra dữ liệu bảng tra: sounding & dung tích phải tăng ngặt. */
