@@ -171,6 +171,28 @@
     return steps;
   }
 
+  // ---- Thể tích ứng với 1 cm ----
+  const CONST_SECTION = { box: 1, vcyl: 1 };   // mặt cắt không đổi theo chiều cao
+  /**
+   * Thể tích (m³) ứng với 1 cm.
+   * kind: "const" mọi cm bằng nhau · "at" đúng 1 cm tại mức h · "avg" trung bình theo chiều cao · "len" 1 cm chiều dài ống
+   */
+  function perCm(shape, r) {
+    if (!r || r.full == null || !r.v) return null;
+    const v = r.v, dh = 0.01;
+    if (shape.id === "pipe") return { kind: "len", m3: (PI * v.D * v.D / 4) * dh, area: PI * v.D * v.D / 4 };
+    const axis = shape.fill || "H", M = v[axis];
+    if (!(M >= dh)) return null;
+    const avg = r.full / (M * 100);
+    if (shape.fill && CONST_SECTION[shape.id]) { const A = shape.part(v, 1); return { kind: "const", m3: A * dh, area: A, axis, avg }; }
+    if (shape.fill && r.h != null) {
+      const h0 = Math.max(0, Math.min(r.h, M - dh));
+      const a = shape.part(v, h0), b = shape.part(v, h0 + dh);
+      return { kind: "at", m3: b - a, h0, h1: h0 + dh, a, b, axis, avg, M };
+    }
+    return { kind: "avg", m3: avg, axis, M, canAt: !!shape.fill };
+  }
+
   const UNITS = { m: 1, cm: 0.01, mm: 0.001 };
 
   /** raw: { key: string } theo đơn vị unit; raw.h là chiều cao chất lỏng (tùy chọn). */
@@ -200,7 +222,7 @@
     return out;
   }
 
-  const api = { list: SHAPES, byId: Object.fromEntries(SHAPES.map((s) => [s.id, s])), compute, explain, UNITS };
+  const api = { list: SHAPES, byId: Object.fromEntries(SHAPES.map((s) => [s.id, s])), compute, explain, perCm, UNITS };
   if (typeof module !== "undefined") module.exports = api;
   else root.Shapes = api;
 })(this);

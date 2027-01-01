@@ -135,6 +135,10 @@ details[open]>summary::before{transform:rotate(90deg)}
 .res-rows{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 12px;font-size:13.5px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.25)}
 .res-rows b{text-align:right;font-variant-numeric:tabular-nums}
 .sum.vol{grid-template-columns:1fr}
+.cm{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.14)}
+.cmv{display:flex;align-items:baseline;gap:6px;margin:2px 0}
+.cmv b{font-size:26px;font-variant-numeric:tabular-nums;line-height:1.1}
+.cmv span{font-weight:600;opacity:.9}
 @media (max-width:400px){.diagram{grid-template-columns:110px minmax(0,1fr)}}
 </style>
 <section class="scr" id="scr-VOL">
@@ -176,7 +180,7 @@ details[open]>summary::before{transform:rotate(90deg)}
     <span><b>Lịch sử</b><small id="moreHist">Xem lại, sao chép báo cáo đã lưu</small></span><span class="chev">›</span></button>
   <button class="menu" data-go="GUIDE"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z M5 19.5A1.5 1.5 0 0 0 6.5 21H19 M9 7h6"/></svg></span>
     <span><b>Hướng dẫn</b><small>Cách dùng, công thức tính, lỗi thường gặp</small></span><span class="chev">›</span></button>
-  <p class="muted ver">Tính Dầu · phiên bản 1.1.0</p>
+  <p class="muted ver">Tính Dầu · phiên bản 1.1.1</p>
 </section>
 
 <section class="scr" id="scr-HIST">
@@ -251,6 +255,7 @@ details[open]>summary::before{transform:rotate(90deg)}
         <li>Nhập thêm (tùy chọn) <b>chiều cao chất lỏng h</b> (đo từ đáy) nếu muốn biết lượng chất lỏng hiện có, và <b>khối lượng riêng</b> nếu muốn đổi ra tấn.</li>
       </ol>
       Trụ nằm ngang, hình cầu và trụ đầu cầu được tính chính xác theo công thức hình viên phân, không dùng ước lượng tỷ lệ.
+      <br><b>1 cm bằng bao nhiêu lít:</b> thẻ kết quả luôn hiện thể tích ứng với 1 cm. Hộp và trụ đứng: mọi cm bằng nhau. Trụ nằm ngang, cầu, nón cụt, chóp cụt, lăng trụ thang/tam giác: mỗi cm khác nhau, nên hãy nhập chiều cao chất lỏng h để app tính đúng lớp 1 cm ngay trên mức đó (bỏ trống h thì app hiện giá trị trung bình). Đường ống: 1 cm chiều dài.
     </div></details>
     <details><summary>Nhập liệu nhanh</summary><div class="body">
       <ul>
@@ -751,12 +756,34 @@ function recalcVol() {
   if (liquid) rows.push(["Thể tích toàn phần", `${f(r.full, 3)} m³`], ["Mức đầy", `${f(r.pct, 1)} %`]);
   rows.push(["Quy ra lít", `${lit(main)} L`]);
   if (rho > 0) rows.push(["Khối lượng", `${f(main * rho, 3)} t`]);
+  const c = SH.perCm(s, r);
+  const cmBox = c ? `<div class="cm"><small>${cmLabel(c)}</small>
+      <div class="cmv"><b>${litF(c.m3)}</b><span>lít</span></div>
+      <small>${m3F(c.m3)} m³${rho > 0 ? ` · ${f(c.m3 * rho * 1000, c.m3 * rho * 1000 < 100 ? 2 : 1)} kg` : ""}${c.kind === "avg" && c.canAt ? " · nhập h để tính đúng tại mức chất lỏng" : ""}</small></div>` : "";
   box.innerHTML = `<div>
     <small>${liquid ? "Thể tích chất lỏng" : "Thể tích toàn phần"}</small>
     <div class="tot"><b>${f(main, 3)}</b><span>m³</span></div>
     ${r.error ? `<small>⚠ ${esc(r.error)}</small>` : ""}
-    <div class="res-rows">${rows.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join("")}</div></div>`;
+    <div class="res-rows">${rows.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join("")}</div>${cmBox}</div>`;
   return r;
+}
+
+// ---- 1 cm ----
+const litF = (m3) => { const L = m3 * 1000; return L >= 100 ? lit(m3) : L.toFixed(L >= 10 ? 1 : L >= 1 ? 2 : 4); };
+const m3F = (m3) => (m3 < 0.01 ? m3.toFixed(6) : m3.toFixed(4));
+const cmLabel = (c) => c.kind === "const" ? "Mỗi 1 cm chiều cao"
+  : c.kind === "at" ? `1 cm tại mức ${f(c.h0 * 100, 1)} → ${f(c.h1 * 100, 1)} cm`
+  : c.kind === "len" ? "Mỗi 1 cm chiều dài ống" : "1 cm (trung bình cả bồn)";
+function cmSteps(c, r) {
+  if (!c) return [];
+  const L = `${m3F(c.m3)} m³ = ${litF(c.m3)} lít`;
+  if (c.kind === "const") return [`1 cm chiều cao = diện tích mặt cắt × 0.01 m = ${f(c.area, 4)} × 0.01 = ${L} (mọi cm đều bằng nhau)`];
+  if (c.kind === "len") return [`1 cm chiều dài ống = π × D²/4 × 0.01 m = ${f(c.area, 5)} × 0.01 = ${L}`];
+  if (c.kind === "at") return [
+    `1 cm tại mức chất lỏng: V(${f(c.h1, 3)} m) − V(${f(c.h0, 3)} m) = ${m3F(c.b)} − ${m3F(c.a)} = ${L}`,
+    `Mặt cắt thay đổi theo chiều cao nên mỗi cm khác nhau; trung bình cả bồn = V / (${c.axis} × 100) = ${m3F(c.avg)} m³ = ${litF(c.avg)} lít`];
+  return [`1 cm trung bình = V / (${c.axis} × 100) = ${f(r.full, 3)} / (${f(c.M, 3)} × 100) = ${L}`]
+    .concat(c.canAt ? ["Nhập chiều cao chất lỏng h để tính đúng 1 cm tại mức đó (mặt cắt thay đổi theo chiều cao)."] : []);
 }
 
 function renderVolHow(s, r, rho) {
@@ -766,13 +793,15 @@ function renderVolHow(s, r, rho) {
   if (!steps.length) {
     box.innerHTML = html + `<ol><li><b>Công thức</b>: ${esc(s.formula)}</li>
       ${s.fill ? `<li><b>Chất lỏng</b>: tính như trên nhưng chỉ lấy phần từ đáy lên tới h</li><li><b>Mức đầy</b> = V(h) / V × 100</li>` : ""}
-      <li><b>Quy ra lít</b> = m³ × 1000${rho > 0 ? "; <b>Khối lượng</b> = V × ρ" : ""}</li></ol>
+      <li><b>Quy ra lít</b> = m³ × 1000${rho > 0 ? "; <b>Khối lượng</b> = V × ρ" : ""}</li>
+      <li><b>1 cm</b> = thể tích lớp chất lỏng dày 1 cm: V(h + 1 cm) − V(h)${s.id === "pipe" ? " (với ống: 1 cm chiều dài)" : ""}</li></ol>
       <p class="muted" style="margin:8px 0 0">Nhập đủ các ô có dấu *, các bước sẽ hiện với chính số của bạn.</p>`;
     return;
   }
   const main = r.liquid != null ? r.liquid : r.full;
   steps.push(`Quy ra lít = ${f(main, 3)} × 1000 = ${lit(main)} L`);
   if (rho > 0) steps.push(`Khối lượng = V × ρ = ${f(main, 3)} × ${rho} = ${f(main * rho, 3)} t`);
+  steps.push(...cmSteps(SH.perCm(s, r), r));
   box.innerHTML = html + `<ol>${steps.map((x) => `<li><span class="calc" style="color:var(--ink)">${esc(x)}</span></li>`).join("")}</ol>`;
 }
 
@@ -786,6 +815,7 @@ $("volSave").addEventListener("click", () => {
   const main = r.liquid != null ? r.liquid : r.full;
   addHistory({
     kind: "VOL", note: S.vol.note, shape: s.name, unit: S.vol.unit,
+    cm: (() => { const c = SH.perCm(s, r); return c ? `${cmLabel(c)}: ${litF(c.m3)} lít (${m3F(c.m3)} m³)` : null; })(),
     dims: s.fields.map(([k]) => `${k}=${v[k]}`).concat(r.h != null ? [`h=${v.h}`] : []).join(", "),
     full: f(r.full, 3), liquid: r.liquid != null ? f(r.liquid, 3) : null, pct: r.pct != null ? f(r.pct, 1) : null,
     mass: rho > 0 ? f(main * rho, 3) : null, total: f(main, 3),
@@ -805,6 +835,7 @@ function report(h) {
     L.push(`Hình: ${h.shape} (${h.unit})`, `Kích thước: ${h.dims}`, `Toàn phần: ${h.full} m³`);
     if (h.liquid) L.push(`Chất lỏng: ${h.liquid} m³ (${h.pct}%)`);
     if (h.mass) L.push(`Khối lượng: ${h.mass} t`);
+    if (h.cm) L.push(h.cm);
     return L.join("\n");
   }
   if (h.kind === "BL") {

@@ -71,3 +71,20 @@ S2.list.forEach((sh) => {
   assert.ok(st.join(" ").includes(r.full.toFixed(3)), sh.id + " full in steps");
 });
 console.log("✓ Diễn giải từng bước cho cả 12 hình");
+// 1 cm chiều cao
+const P = (id, raw, unit = "m") => { const sh = S2.byId[id]; return S2.perCm(sh, S2.compute(sh, raw, unit)); };
+near(P("box", { L: "2", W: "3", H: "4" }).m3, 0.06, "hộp: 1 cm = 0.06 m³");
+assert.strictEqual(P("box", { L: "2", W: "3", H: "4" }).kind, "const");
+near(P("vcyl", { D: "2", H: "3" }, "m").m3, Math.PI * 0.01, "trụ đứng: π·r²·0.01");
+const mid = P("hcyl", { D: "2", L: "5", h: "1" });
+assert.strictEqual(mid.kind, "at"); near(mid.m3, 0.1, "trụ ngang giữa bồn ≈ 2 × 5 × 0.01", 1e-3);
+assert.ok(P("hcyl", { D: "2", L: "5", h: "0" }).m3 < mid.m3 / 5, "sát đáy nhỏ hơn nhiều");
+const top = P("hcyl", { D: "2", L: "5", h: "2" }); near(top.h1, 2, "h=D → lấy cm cuối"); assert.ok(top.m3 > 0);
+near(P("hcyl", { D: "2", L: "5" }).m3, Math.PI * 5 / 200, "không có h → trung bình");
+near(P("pipe", { D: "0.1", L: "100" }).m3, Math.PI * 0.0025 * 0.01, "ống: 1 cm chiều dài");
+near(P("cone", { D: "2", H: "3" }).m3, Math.PI / 300, "nón: V = π → trung bình π/300");
+// tổng các lát 1 cm của trụ ngang = thể tích toàn phần
+const sh = S2.byId.hcyl; let sum = 0;
+for (let i = 0; i < 200; i++) sum += S2.perCm(sh, S2.compute(sh, { D: "2", L: "5", h: String(i / 100) }, "m")).m3;
+near(sum, Math.PI * 5, "cộng 200 lát 1 cm = toàn bồn", 1e-9);
+console.log("✓ Thể tích 1 cm: hộp, trụ đứng, trụ ngang (theo mức h), ống, nón");
